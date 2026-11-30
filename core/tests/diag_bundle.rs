@@ -115,6 +115,46 @@ fn show_real_paths_puts_them_back_and_says_so() {
     assert_eq!(doc["anonymised"], serde_json::json!(false));
 }
 
+/// §56.9 (an excluded folder's basename is the private datum): a unique token no other
+/// section could spell, so its absence from the whole document means no field carried it.
+const EXCLUDED_BASENAME: &str = "zq-unlisted-folder-7f3k";
+
+fn seeded_with_an_exclusion(dir: &std::path::Path) -> Index {
+    let index = seeded(dir);
+    index
+        .conn()
+        .execute(
+            "INSERT INTO scan_exclusion (kind, entry, path_bytes, match_key, distro, created_at)
+             VALUES ('path', ?1, X'2f62', X'2f62', '', 5)",
+            [format!("/one/two/{EXCLUDED_BASENAME}")],
+        )
+        .expect("exclusion");
+    index
+}
+
+#[test]
+fn the_default_bundle_never_names_an_excluded_folder_and_the_reveal_does() {
+    let dir = tempfile::tempdir().expect("tempdir");
+    let index = seeded_with_an_exclusion(dir.path());
+
+    let doc = diag::build(index.conn(), false, 900).expect("build");
+    let text = serde_json::to_string(&doc).expect("serialise");
+    assert_eq!(
+        doc["exclusions"]["paths"][0]["path"],
+        serde_json::json!("vol-?/…2…"),
+        "the entry is present as its shape and depth: {}",
+        doc["exclusions"]
+    );
+    assert!(
+        !text.contains(EXCLUDED_BASENAME),
+        "the excluded folder's name leaked into the default bundle"
+    );
+
+    let revealed = diag::build(index.conn(), true, 900).expect("build");
+    let shown = serde_json::to_string(&revealed).expect("serialise");
+    assert!(shown.contains(&format!("/one/two/{EXCLUDED_BASENAME}")));
+}
+
 #[test]
 fn the_bundle_names_the_log_and_never_embeds_it() {
     let dir = tempfile::tempdir().expect("tempdir");

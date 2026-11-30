@@ -55,3 +55,22 @@ pub fn anonymise_path(display: &str, volume: &str) -> String {
         Some((basename, rest)) => format!("{volume}/…{}…/{basename}", rest.len()),
     }
 }
+
+/// `/one/two/three/alpha` under `vol-?` becomes `vol-?/…3…`: the volume and the depth above
+/// the last segment, and no segment text at all.
+///
+/// For a path whose basename is itself the private datum (an excluded folder), where
+/// [`anonymise_path`]'s kept basename would leak the very name the user asked to keep out.
+#[must_use]
+pub fn anonymise_parent(display: &str, volume: &str) -> String {
+    let above = display
+        .split(['/', '\\'])
+        .filter(|s| !s.is_empty() && *s != ".")
+        .count()
+        .saturating_sub(1);
+    if above == 0 {
+        volume.to_owned()
+    } else {
+        format!("{volume}/…{above}…")
+    }
+}

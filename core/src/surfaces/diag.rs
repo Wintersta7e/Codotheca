@@ -2,9 +2,10 @@
 //! One exporting path, not two: §2.5 already tags exported bytes `{"b64": …}`.
 //!
 //! **The default carries no project name, no note text and no full path** (§48.3 row 11, R161):
-//! a bundle is made to be attached to a public issue. It keeps each path's basename and its
-//! volume's shape, because a bundle without any paths is no use for diagnosis, and it keeps one
-//! entry per noted project so the section still says which projects carry a note.
+//! a bundle is made to be attached to a public issue. It keeps each path's basename (never an
+//! excluded folder's, §56.9) and its volume's shape, because a bundle without any paths is no use
+//! for diagnosis, and it keeps one entry per noted project so the section still says which
+//! projects carry a note.
 //! `includeRealPaths` reveals all three.
 //!
 //! **The rolling log is not embedded.** It is a free-text stream this module cannot anonymise
@@ -16,7 +17,7 @@ use crate::index::path::DisplayPathTable;
 use crate::index::{Index, IndexError};
 use crate::proto::dispatch::{parse_args, CommandFailure}; // R15: one helper, plan 03's
 use crate::protocol::{Bytes, DiagBundle, DiagBundleArgs};
-use crate::surfaces::anonymise::{anonymise_path, VolumeShapes};
+use crate::surfaces::anonymise::{anonymise_parent, anonymise_path, VolumeShapes, UNKNOWN_VOLUME};
 use crate::surfaces::{display_map, settings, SurfaceCtx};
 
 /// The bundle's file name before its timestamp: it is written as `<prefix><now>.json` in the
@@ -104,7 +105,7 @@ pub fn build(
         "notes": notes(conn, include_real_paths)?,
         "scanProblems": scan_problems(conn, &mut paths)?,
         "jobStates": job_states(conn)?,
-        "exclusions": exclusions(conn, &mut paths)?,
+        "exclusions": exclusions(conn, &paths)?,
         // §11.4: a free-text stream cannot be anonymised field by field, so the
         // bundle names it and the user attaches it deliberately.
         "log": { "path": LOG_FILE_NAME, "text": serde_json::Value::Null },
@@ -292,13 +293,11 @@ fn scan_problems(
     Ok(plain)
 }
 
-/// §56.9: the user's exclusion list. A path entry goes through the anonymiser like every other
-/// path (the list keeps no volume, so it takes the unknown-volume shape); a name entry is often
-/// the very name the user wanted kept private, so the default carries only how many there are.
-fn exclusions(
-    conn: &rusqlite::Connection,
-    paths: &mut Paths,
-) -> Result<serde_json::Value, IndexError> {
+/// §56.9: the user's exclusion list. A name entry is often the very name the user wanted kept
+/// private, so the default carries only how many there are; an excluded folder's basename is the
+/// same kind of datum, so the default keeps only a path entry's volume shape (the list keeps no
+/// volume: always the unknown one) and its depth, never a component.
+fn exclusions(conn: &rusqlite::Connection, paths: &Paths) -> Result<serde_json::Value, IndexError> {
     let mut stmt =
         conn.prepare("SELECT id, kind, entry, created_at FROM scan_exclusion ORDER BY id")?;
     let mut q = stmt.query([])?;
@@ -310,7 +309,11 @@ fn exclusions(
         if kind == "path" {
             path_entries.push(serde_json::json!({
                 "id": id,
-                "path": paths.show(&entry, None),
+                "path": if paths.include_real {
+                    entry
+                } else {
+                    anonymise_parent(&entry, UNKNOWN_VOLUME)
+                },
                 "createdAt": created_at,
             }));
         } else {

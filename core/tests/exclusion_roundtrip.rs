@@ -6,8 +6,8 @@
 )]
 //! §56.9 through the real binary: the user's exclusion list rides the sidecar, a rebuild restores
 //! it before its own scan and the core's one gate is read from the restored list, so that scan
-//! indexes nothing either entry covers; and `diag.bundle` carries the list — a path entry
-//! anonymised, a name entry only behind the reveal.
+//! indexes nothing either entry covers; and `diag.bundle` carries the list — a path entry as
+//! its volume shape and depth only, a name entry only behind the reveal.
 
 use std::io::Write as _;
 use std::path::Path;
@@ -17,7 +17,7 @@ use std::time::{Duration, Instant};
 use codotheca_core::index::path::{native_platform, PathPlatform, StoredPath};
 use codotheca_core::index::Index;
 use codotheca_core::proto::frame::{read_frame, write_frame};
-use codotheca_core::surfaces::anonymise::{anonymise_path, UNKNOWN_VOLUME};
+use codotheca_core::surfaces::anonymise::{anonymise_parent, UNKNOWN_VOLUME};
 use codotheca_core::surfaces::diag;
 use serde_json::{json, Value};
 
@@ -199,13 +199,13 @@ fn ac_p4_56_22_a_rebuild_restores_the_list_before_its_scan_and_the_bundle_carrie
     );
     assert!(locations[0].ends_with("open"), "{locations:?}");
 
-    // The default bundle: the path entry anonymised, the name entry only counted.
+    // The default bundle: the path entry without its basename, the name entry only counted.
     let anonymised = diag::build(conn, false, NOW + 2).unwrap();
     let hidden = &anonymised["exclusions"];
     eprintln!("default exclusions: {hidden}");
     assert_eq!(
         hidden["paths"][0]["path"],
-        json!(anonymise_path(&path_display, UNKNOWN_VOLUME)),
+        json!(anonymise_parent(&path_display, UNKNOWN_VOLUME)),
         "{hidden}"
     );
     assert_eq!(hidden["paths"].as_array().map(Vec::len), Some(1));
@@ -215,6 +215,7 @@ fn ac_p4_56_22_a_rebuild_restores_the_list_before_its_scan_and_the_bundle_carrie
     assert!(!text.contains(EXCLUDED_NAME), "{text}");
     let parent = root.path().file_name().unwrap().to_str().unwrap();
     assert!(!text.contains(parent), "{text}");
+    assert!(!text.contains("private"), "{text}");
 
     // The reveal: both entries as the user wrote them.
     let revealed = diag::build(conn, true, NOW + 2).unwrap();
