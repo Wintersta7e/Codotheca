@@ -1,18 +1,23 @@
 /**
- * §33.7's `CONDITION` panel: two needles, one divergence line, one 6px dot.
+ * §33.7's `CONDITION` panel, rebuilt by §53.3: a 176px dial of two rings, each with its needle,
+ * one divergence line and one 6px dot.
  *
- * | Needle | Value | Fill |
+ * | Ring and needle | Value | Fill |
  * |---|---|---|
  * | outer | `condition_signal` — the interaction clock | §5.4a's row for that value |
  * | inner | `condition_material` — the commit clock | §5.4a's row for that value |
+ *
+ * **Each ring lights only its own rung's 72° sector** — none for an off-ladder value, and none
+ * under the `is_reference` or `is_archived` override, because an override is not a rung.
  *
  * **Both fills come from `conditionDot`**, §5.4a's one owner in code, which already answers all
  * seven variants plus the `is_reference` and `is_archived` overrides. §33 restates no fill, no
  * ring and no day edge, and the design's band vocabulary (`warm`, `cooling`) stays forbidden —
  * criterion 58, unchanged.
  *
- * **`condition_material IS NULL` draws no inner needle and no divergence line**, never a needle
- * at zero. That is the unknown-as-zero invariant at the one site phase 3 makes expressible.
+ * **`condition_material IS NULL` draws no inner ring, no inner needle and no divergence line**,
+ * never a needle at zero. That is the unknown-as-zero invariant at the one site phase 3 makes
+ * expressible.
  *
  * It mounts in `OVERVIEW`, not in `HEALTH`: §30.7 mounts that tab only when the reading is
  * `frozen` or `live`, and these two clocks are phase-1 derived facts that every project has
@@ -23,7 +28,7 @@ import type { CSSProperties, ReactElement } from 'react';
 import type { ConditionSignal } from '../../../generated/protocol';
 import { conditionDotName } from '../../a11y/names';
 import { DOT_SIZE_PX, conditionDot, type ConditionDot } from '../../derive/condition';
-import { divergence, needleAngle } from './dial';
+import { LADDER_POSITION, divergence, needleAngle, sectorFromDeg } from './dial';
 
 export interface ConditionPanelProps {
   /**
@@ -48,6 +53,52 @@ function needleStyle(signal: ConditionSignal, dot: ConditionDot): CSSProperties 
   } as CSSProperties;
 }
 
+/** The five rungs in `LADDER_POSITION`'s order — the one owner of rung order. */
+const RUNGS: readonly ConditionSignal[] = (Object.keys(LADDER_POSITION) as ConditionSignal[])
+  .filter((signal) => LADDER_POSITION[signal] !== null)
+  .sort((a, b) => (LADDER_POSITION[a] ?? 0) - (LADDER_POSITION[b] ?? 0));
+
+interface RingProps {
+  readonly which: 'signal' | 'material';
+  readonly value: ConditionSignal;
+  readonly dot: ConditionDot | null;
+  /** `is_reference` or `is_archived`: the dot is the override's, so no rung is lit. */
+  readonly overridden: boolean;
+}
+
+/**
+ * One ring of five sectors. At most one is lit — the value's own rung, in `conditionDot`'s fill.
+ * An off-ladder ring carries `conditionDot`'s ring (§5.4a's bright or dashed treatment) instead.
+ */
+function Ring({ which, value, dot, overridden }: RingProps): ReactElement {
+  const ring = dot?.ring ?? null;
+  return (
+    <span
+      className="cp-ring"
+      data-ring={which}
+      style={ring === null ? undefined : ({ '--cdt-ring-border': ring } as CSSProperties)}
+    >
+      {RUNGS.map((rung) => {
+        const fill = overridden || rung !== value ? null : (dot?.fill ?? null);
+        return (
+          <span
+            key={rung}
+            className="cp-ring-sector"
+            data-position={String(LADDER_POSITION[rung])}
+            data-lit={fill === null ? undefined : 'true'}
+            style={
+              {
+                '--cdt-sector-from': `${String(sectorFromDeg(rung))}deg`,
+                ...(fill === null ? {} : { '--cdt-sector-fill': fill }),
+              } as CSSProperties
+            }
+          />
+        );
+      })}
+    </span>
+  );
+}
+
 export function ConditionPanel(props: ConditionPanelProps): ReactElement | null {
   const { signal } = props;
   // §53.3: no band, no panel — decided before anything is computed, because `conditionDot`
@@ -58,12 +109,17 @@ export function ConditionPanel(props: ConditionPanelProps): ReactElement | null 
   const inner =
     props.material === null ? null : conditionDot({ signal: props.material, ...overrides });
   const reading = divergence(signal, props.material);
+  const overridden = props.isReference || props.isArchived;
   const size = DOT_SIZE_PX.conditionLine;
 
   return (
     <section className="cp-condition" data-testid="cp-condition" aria-label="Condition">
       <h3 className="cp-condition-title">CONDITION</h3>
       <div className="cp-condition-rose" aria-hidden="true">
+        <Ring which="signal" value={signal} dot={outer} overridden={overridden} />
+        {props.material === null ? null : (
+          <Ring which="material" value={props.material} dot={inner} overridden={overridden} />
+        )}
         {outer === null ? null : (
           <span className="cp-needle" data-needle="signal" style={needleStyle(signal, outer)} />
         )}

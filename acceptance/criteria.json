@@ -16775,11 +16775,11 @@
       "checks": [
         {
           "id": "AC-P4-53-6",
-          "status": "deferred",
+          "status": "automated",
           "runner": "vitest",
           "owner": "p4-53",
-          "test": "ConditionPanel.test.tsx::ac_p4_53_6",
-          "assert": "Per the dial's state table: material NULL gives no inner-ring element, no divergence and one legend row; both clocks on the ladder light exactly one sector per ring at LADDER_POSITION, filled with conditionDot's value; offline or empty on a ring, or isReference or isArchived, light zero sectors; a NULL clock's legend row holds the band word and matches no /\\b0\\s*d\\b/; the visible centre word equals the slug."
+          "test": "the CONDITION panel ac_p4_53_6 lights each ring its own rung, and none off the ladder or under an override",
+          "assert": "Per the dial's state table: material NULL gives no inner-ring element and no divergence; both clocks on the ladder light exactly one sector per ring at LADDER_POSITION, filled with conditionDot's value; offline or empty on a ring, or isReference or isArchived, light zero sectors on that ring (both rings under an override). The centre word and the legend are AC-P4-53-6-legend."
         },
         {
           "id": "AC-P4-53-6-dots",

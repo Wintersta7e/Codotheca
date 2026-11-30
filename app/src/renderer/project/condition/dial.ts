@@ -43,9 +43,21 @@ export const ROSE_SECTOR_DEG = 72;
  * carries the rest: `offline`'s bright ring, `empty`'s dashed one.
  */
 export function needleAngle(signal: ConditionSignal): number {
+  const start = sectorFromDeg(signal);
+  if (start === null) return 0;
+  return start + ROSE_SECTOR_DEG / 2;
+}
+
+/**
+ * Where a rung's 72° sector **starts**, in degrees clockwise from the top: `position × 72`.
+ * `null` off the ladder, because `offline` and `empty` own no sector and light none (§53.3).
+ *
+ * `needleAngle` is this plus half a sector, so the needle and the lit sector cannot disagree
+ * about which rung a value is on.
+ */
+export function sectorFromDeg(signal: ConditionSignal): number | null {
   const position = LADDER_POSITION[signal];
-  if (position === null) return 0;
-  return position * ROSE_SECTOR_DEG + ROSE_SECTOR_DEG / 2;
+  return position === null ? null : position * ROSE_SECTOR_DEG;
 }
 
 export type Divergence = 'IN STEP' | 'LIT BUT DUSTY' | 'CLEAN BUT DARK';

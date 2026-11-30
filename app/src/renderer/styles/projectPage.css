@@ -1307,9 +1307,9 @@
 }
 
 /*
- * [p3] §33.7's CONDITION panel. Two needles over a full circle, a 6px condition-line dot and the
- * divergence readout. The fills arrive as custom properties from `conditionDot` — §5.4a's one
- * owner in code — so no colour is restated here.
+ * [p3] §33.7's CONDITION panel, rebuilt at 176px by §53.3: two rings of five 72° sectors, a needle
+ * on each, a 6px condition-line dot and the divergence readout. The fills arrive as custom
+ * properties from `conditionDot` — §5.4a's one owner in code — so no colour is restated here.
  */
 .cp-condition {
   margin: 20px 0 0;
@@ -1325,10 +1325,41 @@
 
 .cp-condition-rose {
   position: relative;
-  width: 96px;
-  height: 96px;
-  border: 1px solid var(--line-3);
+  width: 176px;
+  height: 176px;
   border-radius: 50%;
+}
+
+/* The outer ring is the dial's outline; the inner one sits inside it. An off-ladder value's ring
+   carries `conditionDot`'s own treatment (offline bright, empty dashed) in place of the hairline. */
+.cp-ring {
+  position: absolute;
+  inset: 0;
+  border: var(--cdt-ring-border, 1px solid var(--line-3));
+  border-radius: 50%;
+}
+
+.cp-ring[data-ring='material'] {
+  inset: 28px;
+}
+
+/* Each sector spans the whole ring and paints only its own 72° wedge, masked to a 12px band at the
+   ring's edge. A mask reads alpha alone, so its opaque stop paints no colour. An unlit sector draws
+   its starting edge as a hairline; the lit one fills its wedge. */
+.cp-ring-sector {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(from var(--cdt-sector-from), var(--line-3) 0 1deg, transparent 0);
+  mask: radial-gradient(closest-side, transparent calc(100% - 12px), black calc(100% - 12px));
+}
+
+.cp-ring-sector[data-lit='true'] {
+  background: conic-gradient(
+    from var(--cdt-sector-from),
+    var(--cdt-sector-fill) 0 72deg,
+    transparent 0
+  );
 }
 
 .cp-needle {
@@ -1336,7 +1367,7 @@
   left: 50%;
   top: 8px;
   width: 2px;
-  height: 40px;
+  height: 80px;
   margin-left: -1px;
   transform-origin: bottom center;
   background-color: var(--cdt-needle-fill);
@@ -1344,8 +1375,8 @@
 }
 
 .cp-needle[data-needle='material'] {
-  top: 24px;
-  height: 24px;
+  top: 36px;
+  height: 52px;
 }
 
 .cp-condition-line {

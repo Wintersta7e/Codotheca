@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ConditionSignal } from '../../../generated/protocol';
-import { LADDER_POSITION, ROSE_SECTOR_DEG, divergence, needleAngle } from './dial';
+import { LADDER_POSITION, ROSE_SECTOR_DEG, divergence, needleAngle, sectorFromDeg } from './dial';
 
 const LADDER: readonly ConditionSignal[] = ['live', 'idle', 'dormant', 'neglected', 'abandoned'];
 const OFF_LADDER: readonly ConditionSignal[] = ['offline', 'empty'];
@@ -14,6 +14,15 @@ describe('the two-clock dial', () => {
   it('takes the centre of each of five equal sectors over a full circle', () => {
     expect(ROSE_SECTOR_DEG).toBe(72);
     expect(LADDER.map(needleAngle)).toEqual([36, 108, 180, 252, 324]);
+  });
+
+  it('starts each rung its own 72° sector, and gives the off-ladder values none', () => {
+    const all: readonly ConditionSignal[] = [...LADDER, ...OFF_LADDER];
+    expect(all.map(sectorFromDeg)).toEqual([0, 72, 144, 216, 288, null, null]);
+    // The needle and the lit sector share one owner: the needle sits in its sector's middle.
+    for (const signal of LADDER) {
+      expect(needleAngle(signal)).toBe((sectorFromDeg(signal) ?? Number.NaN) + ROSE_SECTOR_DEG / 2);
+    }
   });
 
   it('never lets an off-ladder needle coincide with a rung', () => {

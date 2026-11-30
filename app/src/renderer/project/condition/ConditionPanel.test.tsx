@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { ConditionSignal } from '../../../generated/protocol';
 import { conditionDot, DOT_SIZE_PX } from '../../derive/condition';
 import { ConditionPanel } from './ConditionPanel';
-import { needleAngle } from './dial';
+import { LADDER_POSITION, needleAngle } from './dial';
 
 afterEach(cleanup);
 
@@ -131,6 +131,79 @@ describe('the CONDITION panel', () => {
     const html = container.innerHTML.toLowerCase();
     expect(html).not.toContain('warm');
     expect(html).not.toContain('cooling');
+  });
+
+  it('ac_p4_53_6 lights each ring its own rung, and none off the ladder or under an override', () => {
+    const lit = (container: HTMLElement, which: 'signal' | 'material'): HTMLElement[] => [
+      ...container.querySelectorAll<HTMLElement>(
+        `.cp-ring[data-ring="${which}"] .cp-ring-sector[data-lit="true"]`,
+      ),
+    ];
+    const ring = (container: HTMLElement, which: 'signal' | 'material'): Element | null =>
+      container.querySelector(`.cp-ring[data-ring="${which}"]`);
+    const divergenceLine = '[data-testid="cp-condition-divergence"]';
+
+    // Material never computed: the inner ring is absent, not unlit, and nothing diverges.
+    const alone = draw('dormant', null);
+    expect(ring(alone, 'signal')).not.toBeNull();
+    expect(ring(alone, 'material')).toBeNull();
+    expect(alone.querySelector(divergenceLine)).toBeNull();
+    cleanup();
+
+    // Both on the ladder: one lit sector per ring, at the value's rung, in conditionDot's fill.
+    const ladder = ALL.filter((s) => LADDER_POSITION[s] !== null);
+    let pairs = 0;
+    for (const signal of ladder) {
+      for (const material of ladder) {
+        const container = draw(signal, material);
+        for (const [which, value] of [
+          ['signal', signal],
+          ['material', material],
+        ] as const) {
+          expect(ring(container, which)?.querySelectorAll('.cp-ring-sector').length).toBe(5);
+          const sectors = lit(container, which);
+          expect(sectors.length).toBe(1);
+          expect(sectors[0]?.getAttribute('data-position')).toBe(String(LADDER_POSITION[value]));
+          const expected = conditionDot({ signal: value, isReference: false, isArchived: false });
+          expect(sectors[0]?.style.getPropertyValue('--cdt-sector-fill')).toBe(expected?.fill);
+        }
+        pairs += 1;
+        cleanup();
+      }
+    }
+    expect(pairs).toBe(25);
+
+    // Off the ladder on either ring: that ring lights nothing, carries §5.4a's ring, no divergence.
+    for (const [signal, material] of [
+      ['offline', 'live'],
+      ['live', 'empty'],
+      ['empty', 'offline'],
+    ] as const) {
+      const container = draw(signal, material);
+      for (const [which, value] of [
+        ['signal', signal],
+        ['material', material],
+      ] as const) {
+        const onLadder = LADDER_POSITION[value] !== null;
+        expect(lit(container, which).length).toBe(onLadder ? 1 : 0);
+        if (!onLadder) {
+          const expected = conditionDot({ signal: value, isReference: false, isArchived: false });
+          const el = ring(container, which) as HTMLElement | null;
+          expect(el?.style.getPropertyValue('--cdt-ring-border')).toBe(expected?.ring);
+        }
+      }
+      expect(container.querySelector(divergenceLine)).toBeNull();
+      cleanup();
+    }
+
+    // An override is not a rung: neither ring lights a sector.
+    for (const over of [{ isReference: true }, { isArchived: true }]) {
+      const container = draw('live', 'idle', over);
+      expect(ring(container, 'material')).not.toBeNull();
+      expect(lit(container, 'signal').length).toBe(0);
+      expect(lit(container, 'material').length).toBe(0);
+      cleanup();
+    }
   });
 
   it('ac_p4_53_5 draws no panel for a NULL band, with and without isReference', () => {

@@ -367,8 +367,8 @@ One row per criterion; the disposition is the weakest of its checks.
 
 | Disposition | Criteria | Checks |
 |---|---|---|
-| automated | 97 | 303 |
-| deferred | 212 | 425 |
+| automated | 97 | 304 |
+| deferred | 212 | 424 |
 | manual | 23 | 27 |
 | unmeasurable | 0 | 0 |
 | external | 0 | 0 |
@@ -645,7 +645,7 @@ One row per criterion; the disposition is the weakest of its checks.
 | P4-53-3 | deferred | never warmer than NOW | `AC-P4-53-3` automated, runs now — `derive::condition::tests::ac_p4_53_3_never_warmer_than_now`<br>`AC-P4-53-3-ghost` deferred, plan p4-53 — `ConditionTrack.test.tsx::ac_p4_53_3` |
 | P4-53-4 | deferred | the ghost label is the wire's | `AC-P4-53-4` deferred, plan p4-53 — `ProjectPage.test.tsx::ac_p4_53_4 the ghost label is the wire's horizon` |
 | P4-53-5 | automated | the empty dial is gone | `AC-P4-53-5` automated, runs now — `the CONDITION panel ac_p4_53_5 draws no panel for a NULL band, with and without isReference`<br>`AC-P4-53-5-excluded` automated, runs now — `ac_p4_53_5 a fully excluded project's page draws no CONDITION panel` |
-| P4-53-6 | deferred | the dial's states | `AC-P4-53-6` deferred, plan p4-53 — `ConditionPanel.test.tsx::ac_p4_53_6`<br>`AC-P4-53-6-dots` deferred, plan p4-53 — `ProjectPage.test.tsx::AC-P4-53-6` |
+| P4-53-6 | deferred | the dial's states | `AC-P4-53-6` automated, runs now — `the CONDITION panel ac_p4_53_6 lights each ring its own rung, and none off the ladder or under an override`<br>`AC-P4-53-6-dots` deferred, plan p4-53 — `ProjectPage.test.tsx::AC-P4-53-6` |
 | P4-53-7 | deferred | the track's states | `AC-P4-53-7` deferred, plan p4-53 — `ConditionTrack.test.tsx::ac_p4_53_7` |
 | P4-53-8 | deferred | the bar is litCounts | `AC-P4-53-8` deferred, plan p4-53 — `DamageBar.test.tsx::ac_p4_53_8` |
 | P4-53-9 | deferred | NO DAMAGE only under the shared predicate | `AC-P4-53-9` deferred, plan p4-53 — `DamageBar.test.tsx::ac_p4_53_9`<br>`AC-P4-53-9-openline` deferred, plan p4-53 — `checkForms.test.ts::ac_p4_53_9 openLine reads nothing open exactly when nothingOpen does` |
