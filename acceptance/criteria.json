@@ -16590,7 +16590,7 @@
       "checks": [
         {
           "id": "AC-P4-53-1",
-          "status": "deferred",
+          "status": "automated",
           "runner": "cargo",
           "owner": "p4-53",
           "test": "condition_projection::ac_p4_53_1_one_ladder_in_core_src",

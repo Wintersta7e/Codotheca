@@ -74,14 +74,23 @@ pub fn signal(inputs: &Inputs) -> Option<ConditionSignal> {
         return Some(ConditionSignal::Offline);
     }
     let at = inputs.clock_at?;
-    let days = (inputs.now - at).max(0) / DAY;
-    Some(match days {
+    Some(ladder((inputs.now - at).max(0) / DAY))
+}
+
+/// §5.4's ladder: the band a clock reads after `days` whole untouched days.
+///
+/// This is the ladder's only statement in the crate — the stored band and §53.2's projection
+/// both read it, so the two can never disagree on an edge. A negative age reads `Live`, never
+/// `Abandoned`: a clock in the future is a skewed clock, not a dead project.
+#[must_use]
+pub fn ladder(days: i64) -> ConditionSignal {
+    match days.max(0) {
         0..=7 => ConditionSignal::Live,
         8..=30 => ConditionSignal::Idle,
         31..=90 => ConditionSignal::Dormant,
         91..=365 => ConditionSignal::Neglected,
         _ => ConditionSignal::Abandoned,
-    })
+    }
 }
 
 #[cfg(test)]
@@ -117,6 +126,11 @@ mod tests {
         assert_eq!(signal(&at(91)), Some(ConditionSignal::Neglected));
         assert_eq!(signal(&at(365)), Some(ConditionSignal::Neglected));
         assert_eq!(signal(&at(366)), Some(ConditionSignal::Abandoned));
+    }
+
+    #[test]
+    fn a_negative_age_reads_live_and_never_falls_through_to_abandoned() {
+        assert_eq!(ladder(-5), ConditionSignal::Live);
     }
 
     #[test]
