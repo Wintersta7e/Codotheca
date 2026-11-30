@@ -16848,10 +16848,10 @@
         },
         {
           "id": "AC-P4-53-9-openline",
-          "status": "deferred",
+          "status": "automated",
           "runner": "vitest",
           "owner": "p4-53",
-          "test": "checkForms.test.ts::ac_p4_53_9 openLine reads nothing open exactly when nothingOpen does",
+          "test": "§53.5 the nothing-open gate, stated once ac_p4_53_9 openLine reads nothing open exactly when nothingOpen does",
           "assert": "For every (scoredOpen, basis) row of the table, openLine returns nothing open exactly when nothingOpen does."
         }
       ]

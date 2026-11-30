@@ -164,15 +164,22 @@ export function grantMissingCount(checks: readonly HealthCheck[], settings: Sett
 }
 
 /**
- * §30.4's *nothing outstanding* gate, stated once and consumed here.
+ * §30.4's *nothing outstanding* gate, stated once (§53.5) and consumed by `openLine` and the
+ * damage bar alike.
  *
  * **`scoredOpen = 0` reads as *nothing open* only when `unknown = 0`.** With any unknown it is
  * *nothing open in the checks that ran*, and saying more would be a claim of currency the
- * producer does not have.
+ * producer does not have. No basis, or a basis over which no check ran, says nothing at all.
  */
+export function nothingOpen(scoredOpen: number | null, basis: HealthBasis | null): boolean {
+  if (scoredOpen !== 0 || basis === null) return false;
+  return basis.ran > 0 && basis.unknown === 0;
+}
+
+/** The open count's line under the reading; its *nothing open* branch is `nothingOpen`'s. */
 export function openLine(scoredOpen: number | null, basis: HealthBasis | null): string | null {
   if (scoredOpen === null || basis === null) return null;
   if (basis.ran === 0) return null;
   if (scoredOpen > 0) return `${String(scoredOpen)} open`;
-  return basis.unknown === 0 ? 'nothing open' : 'nothing open in the checks that ran';
+  return nothingOpen(scoredOpen, basis) ? 'nothing open' : 'nothing open in the checks that ran';
 }

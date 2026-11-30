@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { HealthBasis, HealthCheck, Settings } from '../../../generated/protocol';
-import { basisLine, formFor, offCause, openLine } from './checkForms';
+import { basisLine, formFor, nothingOpen, offCause, openLine } from './checkForms';
 
 function check(over: Partial<HealthCheck> = {}): HealthCheck {
   return { id: 'missing_readme', outcome: 'ok', unknownReason: null, ...over };
@@ -113,5 +113,33 @@ describe('R142 the two causes of off', () => {
 
   it('offers the grant to no other source', () => {
     expect(offCause(check({ id: 'missing_readme', outcome: 'off' }), SETTINGS)).toBe('switchedOff');
+  });
+});
+
+describe('§53.5 the nothing-open gate, stated once', () => {
+  it('ac_p4_53_9 openLine reads nothing open exactly when nothingOpen does', () => {
+    const counts = [null, 0, 1, 3] as const;
+    const bases: readonly [string, HealthBasis | null][] = [
+      ['no basis', null],
+      ['ran 0', basis({ ran: 0, eligible: 3, unknown: 3 })],
+      ['ran 2, unknown 0', basis({ ran: 2, unknown: 0 })],
+      ['ran 2, unknown 2', basis({ ran: 2, unknown: 2 })],
+    ];
+    const truths: string[] = [];
+    let rows = 0;
+    for (const count of counts) {
+      for (const [label, readingBasis] of bases) {
+        const row = `${String(count)} open over ${label}`;
+        const gate = nothingOpen(count, readingBasis);
+        expect(openLine(count, readingBasis) === 'nothing open', row).toBe(gate);
+        if (gate) truths.push(row);
+        rows += 1;
+      }
+    }
+    // eslint-disable-next-line no-console
+    console.log(`ac_p4_53_9 checked ${String(rows)} rows`);
+    expect(rows).toBe(16);
+    // The one row the gate admits: nothing scored open, checks ran, and none is unknown.
+    expect(truths).toEqual(['0 open over ran 2, unknown 0']);
   });
 });
