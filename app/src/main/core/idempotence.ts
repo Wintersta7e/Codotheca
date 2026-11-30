@@ -28,6 +28,11 @@ export const COMMAND_EFFECT: Record<CommandName, CommandEffect> = {
   'roots.remove': 'write',
   'roots.setEnabled': 'write',
   'roots.setDescend': 'write',
+  // [p4-gaps] §56.4/§56.6: an add writes the list, covers copies and purges what they had read.
+  'exclusions.list': 'read',
+  'exclusions.addName': 'write',
+  'exclusions.addPath': 'write',
+  'exclusions.remove': 'write',
   'scan.start': 'write',
   'scan.cancel': 'write',
   'scan.status': 'read',

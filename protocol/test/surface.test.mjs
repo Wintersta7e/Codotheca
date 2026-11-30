@@ -345,7 +345,8 @@ test('the whole §2.4 table is present, plus §9 focus, roots.list, §20.8, §25
   // [p4] §43.15 raises it by two more off its own base: `motivation.get` and
   // `motivation.acknowledge`.
   // [p4-gaps] §54.8 raises it by one off this lane's base: `projects.recheck`.
-  assert.equal(names.length, 68, `expected 68 commands, found ${names.length}`);
+  // [p4-gaps] §56.11 raises it by four: the `exclusions.*` commands.
+  assert.equal(names.length, 72, `expected 72 commands, found ${names.length}`);
   assert.equal(new Set(names).size, names.length);
 });
 
@@ -577,6 +578,8 @@ test('the privileged set is closed, and every member says which clause admits it
     .map((c) => c.name)
     .sort();
   assert.deepEqual(priv, [
+    // [p4-gaps] §56.11: a folder the shell's own dialog returned, carried as Bytes.
+    'exclusions.addPath',
     'install.cancel',
     'install.start',
     'locations.relocate',
@@ -614,6 +617,10 @@ test('the non-idempotent set is closed', () => {
     'accounts.disconnect',
     'accounts.setOrgEnabled',
     'accounts.upgradeScope',
+    // [p4-gaps] §56.11: an exclusion change is never auto-replayed, as a flag change is not.
+    'exclusions.addName',
+    'exclusions.addPath',
+    'exclusions.remove',
     'install.cancel',
     'install.start',
     'locations.uninstall',
@@ -1169,10 +1176,11 @@ test('the four totals agree with the phase-2 delta table', () => {
   // [p4] §43.15 raises it by two: `motivation.get` and `motivation.acknowledge`.
   // §11.1's `problems.trust` raises it by one: TRUST for a folder that has no location row.
   // [p4-gaps] §54.8 raises it by one: `projects.recheck`, the user-started re-read.
+  // [p4-gaps] §56.11 raises it by four: the `exclusions.*` commands.
   assert.equal(
     commands,
-    68,
-    `commands: 42 + 8 + 1 + 0 + 0 + 5 + 4 + §33's 1 + §31's 1 + §40's 2 + §43's 2 + §11.1's 1 + §54's 1 = 68, found ${commands}`,
+    72,
+    `commands: 42 + 8 + 1 + 0 + 0 + 5 + 4 + §33's 1 + §31's 1 + §40's 2 + §43's 2 + §11.1's 1 + §54's 1 + §56's 4 = 72, found ${commands}`,
   );
   // [p4] §43.15 raises it by one: `motivation`.
   assert.equal(
@@ -1294,12 +1302,13 @@ test('the four totals agree with the phase-2 delta table', () => {
    * [p4-gaps] §54.8 moves it by **+1**: `RecheckResult`, `projects.recheck`'s answer.
    *
    * [p4-gaps] §56.11 moves it by **+2** here: `ExclusionId` and `ExclusionKind`, the stored
-   * list's id and its two kinds. Its other three types land with the commands that answer them.
+   * list's id and its two kinds. Its other three types land with the commands that answer them,
+   * and do: `Exclusion`, `ExclusionRefusal` and `ExclusionAdd` move it by **+3** more.
    */
   assert.equal(
     types,
-    232,
-    `types: 160 + §28's 8 + §30's 9 + §32's 5 + §33's 5 + §31's 4 + §34's 3 + §45's 4 + §46.7's 1 − §48.13's 2 + §46.15's 6 + §38.3a's 1 + §38.5's 3 + §39's 9 + §40's 5 + §43's 6 + §11.1's 1 + RevealLanguage 1 + §54's 1 + §56's 2; found ${types}`,
+    235,
+    `types: 160 + §28's 8 + §30's 9 + §32's 5 + §33's 5 + §31's 4 + §34's 3 + §45's 4 + §46.7's 1 − §48.13's 2 + §46.15's 6 + §38.3a's 1 + §38.5's 3 + §39's 9 + §40's 5 + §43's 6 + §11.1's 1 + RevealLanguage 1 + §54's 1 + §56's 5; found ${types}`,
   );
 });
 
@@ -1805,8 +1814,8 @@ test('§30: the health reading moves the type row alone', () => {
   // because this test's subject IS the totals.
   // [p4] §40.10's two `badges.*` commands are not §30's either, nor §43.15's two
   // `motivation.*` commands, its topic or its two events, nor §11.1's `problems.trust`.
-  // [p4-gaps] Nor §54.8's `projects.recheck`.
-  assert.equal(schema.commands.length, 68);
+  // [p4-gaps] Nor §54.8's `projects.recheck`, nor §56.11's four `exclusions.*` commands.
+  assert.equal(schema.commands.length, 72);
   assert.equal(Object.keys(schema.topics).length, 8);
   // [p3] §34.4's `projects/health_delta` raised the event row by ONE, and it is not §30's.
   assert.equal(

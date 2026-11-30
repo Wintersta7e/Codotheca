@@ -1,12 +1,12 @@
 {
   "protocolVersion": 2,
-  "schema": "sha256-1e2a052483cade9b4693fbaa89a595a2a9347217d2b41247987f0687febb16d5",
-  "commands": 68,
+  "schema": "sha256-13bc114517415210578d6da010fa4e4409d66eeee0c1c5c5b51aa004f2cc6a5d",
+  "commands": 72,
   "topics": 8,
   "events": 38,
-  "types": 232,
+  "types": 235,
   "files": {
-    "app/src/generated/protocol.ts": "sha256-f4ef555f9d32bc8f1179e3852f9997a15be8a5a22c52e819b62aa92abe4feebc",
-    "core/src/protocol.rs": "sha256-5de2daece5d48382c2f1eed46de024129aab94d31133b813ea3ecb901a53622c"
+    "app/src/generated/protocol.ts": "sha256-67fddc1d903489b62cd2274a7a1278c5235c51bfc82323b4dff51f15b4d4c5d1",
+    "core/src/protocol.rs": "sha256-b9e1ab1563272da01f3ce7b51a11aa73a24a382d2ca1966deac3cb1a2bf33f91"
   }
 }

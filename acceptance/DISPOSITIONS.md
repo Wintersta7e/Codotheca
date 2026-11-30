@@ -367,8 +367,8 @@ One row per criterion; the disposition is the weakest of its checks.
 
 | Disposition | Criteria | Checks |
 |---|---|---|
-| automated | 86 | 277 |
-| deferred | 223 | 451 |
+| automated | 88 | 280 |
+| deferred | 221 | 448 |
 | manual | 23 | 27 |
 | unmeasurable | 0 | 0 |
 | external | 0 | 0 |
@@ -699,9 +699,9 @@ One row per criterion; the disposition is the weakest of its checks.
 | P4-56-16 | deferred | a fully excluded project leaves | `AC-P4-56-16` deferred, plan p4-56a — `exclusion_outcomes::ac_p4_56_16`<br>`AC-P4-56-16-page` deferred, plan p4-56a — `app/src/renderer/project/excludedPage.test.tsx::AC-P4-56-16` |
 | P4-56-17 | deferred | mixed copies | `AC-P4-56-17` deferred, plan p4-56a — `exclusion_outcomes::ac_p4_56_17` |
 | P4-56-18 | deferred | removal | `AC-P4-56-18` deferred, plan p4-56a — `exclusion_remove::ac_p4_56_18` |
-| P4-56-19 | manual | path keys on both platforms | `AC-P4-56-19` deferred, plan p4-56a — `exclusion_commands::ac_p4_56_19`<br>`AC-P4-56-19-win` manual, gate `WINDOWS-NATIVE` |
-| P4-56-20 | deferred | exclusion refusals | `AC-P4-56-20` deferred, plan p4-56a — `exclusion_commands::ac_p4_56_20` |
-| P4-56-21 | deferred | preview equals apply | `AC-P4-56-21` deferred, plan p4-56a — `exclusion_commands::ac_p4_56_21` |
+| P4-56-19 | manual | path keys on both platforms | `AC-P4-56-19` automated, runs now — `exclusion_commands::ac_p4_56_19_a_non_utf8_path_entry_round_trips_and_covers_its_location`<br>`AC-P4-56-19-win` manual, gate `WINDOWS-NATIVE` |
+| P4-56-20 | automated | exclusion refusals | `AC-P4-56-20` automated, runs now — `exclusion_commands::ac_p4_56_20_each_refusal_answers_from_its_input` |
+| P4-56-21 | automated | preview equals apply | `AC-P4-56-21` automated, runs now — `exclusion_commands::ac_p4_56_21_a_preview_writes_nothing_and_counts_what_the_apply_does` |
 | P4-56-22 | deferred | exclusions round-trip | `AC-P4-56-22` deferred, plan p4-56a — `exclusion_roundtrip::ac_p4_56_22` |
 | P4-56-23 | automated | one visibility predicate | `AC-P4-56-23` automated, runs now — `visibility_fragment::ac_p4_56_23_every_is_hidden_read_in_core_is_the_fragment_or_classified`<br>`AC-P4-56-23-bare` automated, runs now — `visibility_fragment::ac_p4_56_23_a_fully_excluded_project_leaves_the_bare_query_and_every_count`<br>`AC-P4-56-23-renderer` automated, runs now — `AC-P4-56-23: every renderer reader of isHidden/isExcluded is isOnShelf or classified`<br>`AC-P4-56-23-evaluate` automated, runs now — `evaluateQuery AC-P4-56-23: a fully excluded row leaves the bare query and is:excluded alone brings it back`<br>`AC-P4-56-23-counts` automated, runs now — `shelfCounts AC-P4-56-23: never counts a fully excluded row in the total` |
 | P4-56-24 | automated | the purge classification | `AC-P4-56-24` automated, runs now — `exclusion_purge::ac_p4_56_24_every_derivable_registry_entry_has_a_purge_class` |

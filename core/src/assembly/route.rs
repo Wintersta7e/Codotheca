@@ -104,6 +104,10 @@ pub enum Route {
     /// The `accounts.*` commands that reach the network, answered **without** the index guard
     /// (R75). Same carve-out as [`Route::Scan`], for the same reason.
     AccountsNet,
+    /// [p4-gaps] `crate::exclusion::commands::dispatch` — §56.4 and §56.6. An add writes, covers
+    /// and purges in one transaction and swaps the gate before its commit, so it runs under the
+    /// index guard like every other writer.
+    Exclusions,
     /// In §2.4 and in the schema, with no module in any plan. The payload names the plan that
     /// owes it, so the diagnostic says who, not just that.
     NoOwner(&'static str),
@@ -140,7 +144,10 @@ pub enum Route {
 /// change that gave it a handler. Two commands, one rule, neither an exception to it.
 ///
 /// [p4] §43.15's two arrived here with the schema and left with the handlers that answer them.
-pub const UNOWNED_COMMANDS: [(&str, &str); 0] = [];
+///
+/// [p4-gaps] §56.7's `exclusions.remove` arrived with its three siblings' schema and leaves with
+/// the removal's handler.
+pub const UNOWNED_COMMANDS: [(&str, &str); 1] = [("exclusions.remove", "p4-56a Task 11")];
 
 /// The wire name of a command into the generated enum.
 ///
@@ -272,6 +279,14 @@ pub const fn route(command: CommandName) -> Route {
 
         // [p4] §43.15's two, answered by `motivation`'s own arm, which takes the guard itself.
         CommandName::MotivationGet | CommandName::MotivationAcknowledge => Route::Motivation,
+
+        // [p4-gaps] §56.4/§56.6's list and two adds, under the index guard.
+        CommandName::ExclusionsList
+        | CommandName::ExclusionsAddName
+        | CommandName::ExclusionsAddPath => Route::Exclusions,
+
+        // [p4-gaps] §56.7's removal: declared with the other three, answered by its own task.
+        CommandName::ExclusionsRemove => Route::NoOwner("p4-56a Task 11"),
     }
 }
 
@@ -355,15 +370,17 @@ mod tests {
         // [p4] §43.15 raises it by two: motivation.get and motivation.acknowledge.
         // §11.1 raises it by one: problems.trust, TRUST for a folder with no location row.
         // [p4-gaps] §54.8 raises it by one: projects.recheck, the user-started re-read.
+        // [p4-gaps] §56.11 raises it by four: the exclusions.* commands.
         assert_eq!(
             commands.len(),
-            68,
+            72,
             "the schema this plan routes, §2.4 plus R33 gap 1 plus §20.8's eight plus §25.8's \
              remote.webUrl plus §25.8's three projects.readme* commands plus §24.9's three \
              install.* commands plus §21.13's sync.status plus §24.7's two locations.uninstall* \
              commands plus §33.8's health.weathering plus §31.6's projects.setCheckNa plus \
              §40.10's two badges.* commands plus §43.15's two motivation.* commands plus \
-             §11.1's problems.trust plus §54.8's projects.recheck"
+             §11.1's problems.trust plus §54.8's projects.recheck plus §56.11's four \
+             exclusions.* commands"
         );
         let unnamed: Vec<&str> = commands
             .iter()

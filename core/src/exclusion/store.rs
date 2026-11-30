@@ -213,15 +213,19 @@ pub struct CoverageDelta {
 }
 
 /// One `scan_root` as coverage reads it: its kind, distro and the key of its stored bytes.
-struct RootKey {
-    kind: String,
-    distro: String,
-    bytes: Vec<u8>,
-    key: Vec<u8>,
+pub(crate) struct RootKey {
+    /// The stored `scan_root.kind`.
+    pub(crate) kind: String,
+    /// The WSL distro; empty for a native root.
+    pub(crate) distro: String,
+    /// The stored `scan_root.path_bytes`.
+    pub(crate) bytes: Vec<u8>,
+    /// `bytes` keyed under the platform `kind` implies — never the stored `path_key` (GA36).
+    pub(crate) key: Vec<u8>,
 }
 
 /// Every `scan_root`, keyed from its bytes under the platform its `kind` implies (GA36).
-fn load_roots(conn: &Connection) -> Result<Vec<RootKey>, IndexError> {
+pub(crate) fn load_roots(conn: &Connection) -> Result<Vec<RootKey>, IndexError> {
     Ok(conn
         .prepare("SELECT kind, distro, path_bytes FROM scan_root")?
         .query_map([], |r| {

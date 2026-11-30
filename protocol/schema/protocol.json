@@ -73,7 +73,8 @@
         "filesystem_root",
         "home_without_narrowing",
         "too_many_directories",
-        "already_a_root"
+        "already_a_root",
+        "excluded"
       ]
     },
     "RootSuggestion": {
@@ -106,6 +107,37 @@
     "RootAdd": {
       "kind": "struct",
       "fields": { "root": "Root?", "refusedBecause": "RootRefusal?", "estimatedDirs": "i64?" }
+    },
+    "Exclusion": {
+      "kind": "struct",
+      "fields": {
+        "id": "ExclusionId",
+        "kind": "ExclusionKind",
+        "display": "String",
+        "createdAt": "Timestamp"
+      }
+    },
+    "ExclusionRefusal": {
+      "kind": "enum",
+      "variants": [
+        "duplicate",
+        "covered_by_existing",
+        "is_root",
+        "contains_root",
+        "invalid_name",
+        "not_absolute"
+      ]
+    },
+    "ExclusionAdd": {
+      "kind": "struct",
+      "fields": {
+        "applied": "bool",
+        "refusedBecause": "ExclusionRefusal?",
+        "exclusion": "Exclusion?",
+        "coveredBy": "String?",
+        "locationsCovered": "u32",
+        "projectsLeaving": "u32"
+      }
     },
 
     "ScanMode": { "kind": "enum", "variants": ["full", "incremental"] },
@@ -1879,6 +1911,34 @@
       "name": "roots.setDescend",
       "args": { "id": "RootId", "descendIntoRepos": "bool" },
       "returns": "Empty"
+    },
+    {
+      "name": "exclusions.list",
+      "args": {},
+      "returns": "[Exclusion]",
+      "$comment": "§56.4: the user's entries in the order added, without the built-ins every build holds. Read-only: an entry carries its display, never its bytes"
+    },
+    {
+      "name": "exclusions.addName",
+      "args": { "name": "String", "apply": "bool" },
+      "returns": "ExclusionAdd",
+      "idempotent": false,
+      "$comment": "§56.6: apply:false runs the add in a transaction it rolls back and returns the same two counts an apply on an unchanged index would; a typed name applies everywhere, so it is previewed first. Never auto-replayed (§2.2)"
+    },
+    {
+      "name": "exclusions.addPath",
+      "args": { "pathBytes": "Bytes", "distro": "String" },
+      "returns": "ExclusionAdd",
+      "privileged": true,
+      "idempotent": false,
+      "$comment": "privileged: the path originates from a shell-owned native dialog (IPC_PICK_EXCLUSION), never from the renderer. Normalised as roots.add normalises a root, never canonicalised. Never auto-replayed (§2.2)"
+    },
+    {
+      "name": "exclusions.remove",
+      "args": { "id": "ExclusionId" },
+      "returns": "Empty",
+      "idempotent": false,
+      "$comment": "§56.7: drops one user entry; the copies it alone covered return as unscanned. Never auto-replayed (§2.2)"
     },
     { "name": "scan.start", "args": { "full": "bool" }, "returns": "ScanRunId" },
     { "name": "scan.cancel", "args": { "id": "ScanRunId" }, "returns": "Empty" },

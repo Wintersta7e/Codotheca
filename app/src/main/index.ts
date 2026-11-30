@@ -105,6 +105,10 @@ export const KNOWN_COMMANDS: readonly CommandName[] = [
   'stats.reveal',
   'identity.list',
   'identity.confirm',
+  // [p4-gaps] exclusion::commands::dispatch. The removal is still unowned in the core.
+  'exclusions.list',
+  'exclusions.addName',
+  'exclusions.addPath',
   // art::dispatch_art_command
   'art.url',
   'art.rerender',

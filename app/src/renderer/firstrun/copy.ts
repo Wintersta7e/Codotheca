@@ -114,6 +114,7 @@ export const REFUSAL_REASONS = {
   home_without_narrowing: 'PICK A FOLDER INSIDE YOUR HOME, NOT ALL OF IT',
   already_a_root: 'ALREADY BEING LOOKED IN',
   too_many_directories: 'THAT IS A VERY LARGE FOLDER · ALMOST ALWAYS A MIS-PICK',
+  excluded: '‹COPY: names that the folder is on the exclusion list›',
 } as const;
 
 export const CONFIRM_LARGE_LABEL = 'LOOK THERE ANYWAY';

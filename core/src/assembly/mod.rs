@@ -9,6 +9,7 @@ pub mod sync;
 use crate::art::ArtCtx;
 use crate::commands::launch as launch_cmd;
 use crate::commands::targets as targets_cmd;
+use crate::exclusion::commands as exclusion_cmd;
 use crate::index::Index;
 use crate::proto::dispatch::{CommandFailure, CommandHandler};
 use crate::proto::pubsub::EventSink;
@@ -1126,6 +1127,9 @@ impl CommandHandler for CoreHandler {
             ),
             Route::Weathering => Self::weathering_arm(&guard, command, args),
             Route::Badges => Self::badges_arm(&guard, self.zone.as_ref(), command, args, now),
+            Route::Exclusions => {
+                exclusion_cmd::dispatch(guard.conn_mut(), &self.exclusions, command, &args, now)
+            }
         };
         drop(guard);
 

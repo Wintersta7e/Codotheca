@@ -17934,10 +17934,10 @@
       "checks": [
         {
           "id": "AC-P4-56-19",
-          "status": "deferred",
+          "status": "automated",
           "runner": "cargo",
           "owner": "p4-56a",
-          "test": "exclusion_commands::ac_p4_56_19",
+          "test": "exclusion_commands::ac_p4_56_19_a_non_utf8_path_entry_round_trips_and_covers_its_location",
           "assert": "GA2, Unix: a non-UTF-8 path entry stores as its path_key bytes, round-trips through the sidecar, and covers its location."
         },
         {
@@ -17961,10 +17961,10 @@
       "checks": [
         {
           "id": "AC-P4-56-20",
-          "status": "deferred",
+          "status": "automated",
           "runner": "cargo",
           "owner": "p4-56a",
-          "test": "exclusion_commands::ac_p4_56_20",
+          "test": "exclusion_commands::ac_p4_56_20_each_refusal_answers_from_its_input",
           "assert": "Each ExclusionRefusal answers from its input in the refusal table; a path outside every root is accepted with locationsCovered 0; roots.add under a path entry answers excluded."
         }
       ]
@@ -17977,10 +17977,10 @@
       "checks": [
         {
           "id": "AC-P4-56-21",
-          "status": "deferred",
+          "status": "automated",
           "runner": "cargo",
           "owner": "p4-56a",
-          "test": "exclusion_commands::ac_p4_56_21",
+          "test": "exclusion_commands::ac_p4_56_21_a_preview_writes_nothing_and_counts_what_the_apply_does",
           "assert": "addName with apply false writes nothing, and its two counts equal the following apply's."
         }
       ]

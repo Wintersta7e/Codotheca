@@ -158,14 +158,27 @@ impl SkipList {
     pub fn user_skips(&self, dir: &Path) -> bool {
         matches_any(self.rules.get(SKIP_LIST.len()..).unwrap_or_default(), dir)
     }
+
+    /// The entry, verbatim, whose rule names `dir` — the first in render order — or `None`: what
+    /// an exclusion refused as already covered names as its cover (§56.4).
+    #[must_use]
+    pub fn naming(&self, dir: &Path) -> Option<&str> {
+        let index = first_match(&self.rules, dir)?;
+        self.entries.get(index).map(String::as_str)
+    }
 }
 
 /// True when one of `rules` names `dir`.
 fn matches_any(rules: &[Rule], dir: &Path) -> bool {
+    first_match(rules, dir).is_some()
+}
+
+/// The index of the first of `rules` that names `dir`.
+fn first_match(rules: &[Rule], dir: &Path) -> Option<usize> {
     let hay = normalise(&path_display(dir));
     let name_start = hay.rfind('/').map_or(0, |i| i + 1);
     let name = hay.get(name_start..).unwrap_or_default();
-    rules.iter().any(|rule| match rule {
+    rules.iter().position(|rule| match rule {
         Rule::Name(entry) => name == entry,
         Rule::Suffix(entry) => hay.ends_with(entry.as_str()),
         Rule::Absolute(entry) => {
@@ -181,7 +194,11 @@ fn matches_any(rules: &[Rule], dir: &Path) -> bool {
 /// now, so there is no other platform in play — and unlike a `path_key`, nothing here is stored
 /// or compared against a row written elsewhere. Do not "align" it by threading a `PathPlatform`
 /// through: R2 changed `path_key` because keys outlive the host, and these strings do not.
-fn normalise(raw: &str) -> String {
+///
+/// It is also the fold a typed exclusion name is compared under before it is stored (§56.4):
+/// `scan_exclusion.match_key` keeps the name unfolded, so its `UNIQUE` cannot see a case
+/// duplicate on Windows.
+pub(crate) fn normalise(raw: &str) -> String {
     let unified = raw.replace('\\', "/");
     let mut s = if cfg!(windows) {
         unified.to_lowercase()

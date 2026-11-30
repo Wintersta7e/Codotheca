@@ -14,6 +14,7 @@ use serde_json::Value;
 use crate::index::path::PathPlatform;
 use crate::index::IndexError;
 use crate::proto::dispatch::{parse_args, CommandFailure}; // R15: one helper, plan 03's
+use crate::proto::txguard::TxGuard;
 
 /// The five commands of §10, plus §11.3a's four root-row commands (**R37**, **R33 gap 1**).
 ///
@@ -62,7 +63,7 @@ pub fn dispatch(
         "roots.suggest" => Some(handle_suggest(env)),
         "roots.list" => Some(handle_list(conn)),
         "roots.add" => Some(handle_add(conn, env, args, now)),
-        "roots.remove" => Some(handle_remove(conn, args)),
+        "roots.remove" => Some(handle_remove(conn, env, args)),
         "roots.setEnabled" => Some(handle_set_enabled(conn, args)),
         "roots.setDescend" => Some(handle_set_descend(conn, args)),
         "stats.reveal" => Some(handle_reveal(conn, now)),
@@ -129,12 +130,32 @@ struct SetDescendArgs {
     descend_into_repos: bool,
 }
 
-fn handle_remove(conn: &rusqlite::Connection, args: &Value) -> Result<Value, CommandFailure> {
+fn handle_remove(
+    conn: &mut rusqlite::Connection,
+    env: &FirstRunEnv,
+    args: &Value,
+) -> Result<Value, CommandFailure> {
     let parsed: RootIdArgs = parse_args(args.clone())?;
+    let list = env.exclusions.snapshot();
+    let _marker = TxGuard::enter();
+    let tx = conn.transaction().map_err(|e| internal(&e.into()))?;
     // The boolean is dropped deliberately: an id that is already gone is the state the caller
     // asked for, and §2.2 must be able to replay this.
-    roots::remove_root(conn, parsed.id.0).map_err(|e| internal(&e))?;
+    roots::remove_root(&tx, parsed.id.0).map_err(|e| internal(&e))?;
+    recover(&tx, &list).map_err(|e| internal(&e))?;
+    tx.commit().map_err(|e| internal(&e.into()))?;
     Ok(empty())
+}
+
+/// §56.6: a root added or removed moves which copies a name entry lies below, so coverage is
+/// re-applied and whatever it newly covers is purged, in the root write's own transaction.
+fn recover(
+    tx: &rusqlite::Transaction<'_>,
+    list: &crate::exclusion::list::ExclusionList,
+) -> Result<(), IndexError> {
+    let delta = crate::exclusion::store::apply_coverage(tx, list)?;
+    crate::exclusion::purge::purge_newly_covered(tx, &delta)?;
+    Ok(())
 }
 
 fn handle_set_enabled(conn: &rusqlite::Connection, args: &Value) -> Result<Value, CommandFailure> {
@@ -161,7 +182,7 @@ struct AddArgs {
 }
 
 fn handle_add(
-    conn: &rusqlite::Connection,
+    conn: &mut rusqlite::Connection,
     env: &FirstRunEnv,
     args: &Value,
     now: i64,
@@ -175,7 +196,7 @@ fn handle_add(
         path_bytes: &parsed.path_bytes.0,
         confirm_large: parsed.confirm_large,
         home: &env.sources.home,
-        skip: list.names(),
+        exclusions: &list,
         cache: &env.cache,
         platform: env.platform,
         distro: &parsed.distro,
@@ -183,7 +204,13 @@ fn handle_add(
         now,
         ceiling_for_tests: refuse::DIRECTORY_CEILING,
     };
-    let out = roots::add_root(conn, &params).map_err(|e| internal(&e))?;
+    let _marker = TxGuard::enter();
+    let tx = conn.transaction().map_err(|e| internal(&e.into()))?;
+    let out = roots::add_root(&tx, &params).map_err(|e| internal(&e))?;
+    if out.root.is_some() {
+        recover(&tx, &list).map_err(|e| internal(&e))?;
+    }
+    tx.commit().map_err(|e| internal(&e.into()))?;
     encode(&out)
 }
 

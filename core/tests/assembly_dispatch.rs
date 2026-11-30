@@ -959,8 +959,11 @@ mod corehandler {
         // scan's own hand-off, which takes the one mutex for its transaction after its git reads.
         // [p4-gaps] §54.8 raises it by one: `projects.recheck`, answered **under** the guard — it
         // reads the primary and its sink enqueues without taking the index lock.
+        // [p4-gaps] §56.11 raises it by three: `exclusions.list`, `.addName` and `.addPath`,
+        // answered **under** the guard, which an add's swap-then-commit relies on. The fourth,
+        // `exclusions.remove`, is in the unowned set until its handler lands.
         assert_eq!(
-            checked, 66,
+            checked, 69,
             "the schema's answerable set, minus the loop's pair and the unowned set"
         );
         assert_eq!(

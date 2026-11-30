@@ -2,8 +2,10 @@
 
 use std::path::Path;
 
+use crate::exclusion::list::ExclusionList;
+use crate::exclusion::store::normalise_dialog_path;
+use crate::paths::{path_bytes, path_from_bytes};
 use crate::protocol::RootRefusal;
-use crate::scan::skiplist::SkipList;
 
 /// Above this many estimated directories a root is refused until confirmed.
 ///
@@ -65,8 +67,11 @@ pub fn shape_refusal(path: &Path, home: &Path) -> Option<RootRefusal> {
 /// [`crate::scan::walk`] does with the same list: it increments its walked count for every
 /// directory entry it sees and only then decides whether to enter. §4.3 is about the *contents*
 /// — a single entry is never what pushes a root over half a million, and a tree of them is.
+///
+/// A user path entry is honoured as a name is (GA38): the walk will not enter the folder, so the
+/// estimate does not count what is inside it.
 #[must_use]
-pub fn estimate_directories(root: &Path, ceiling: i64, skip: &SkipList) -> i64 {
+pub fn estimate_directories(root: &Path, ceiling: i64, list: &ExclusionList) -> i64 {
     if !root.is_dir() {
         return 0;
     }
@@ -88,13 +93,23 @@ pub fn estimate_directories(root: &Path, ceiling: i64, skip: &SkipList) -> i64 {
             if count >= ceiling {
                 return ceiling;
             }
-            if skip.skips(&child) {
+            if list.names().skips(&child) || path_entry_covers(list, &child) {
                 continue;
             }
             stack.push(child);
         }
     }
     count
+}
+
+/// True when a user path entry holds `dir`, a host path the estimate is reading: keyed through
+/// the dialog normaliser, so a WSL bridge path meets its distro's entries.
+fn path_entry_covers(list: &ExclusionList, dir: &Path) -> bool {
+    if list.paths().is_empty() {
+        return false;
+    }
+    let (bytes, distro, platform) = normalise_dialog_path(&path_bytes(dir), "");
+    list.covers_path(&path_from_bytes(&bytes), &distro, platform)
 }
 
 #[cfg(test)]
@@ -106,8 +121,8 @@ pub fn estimate_directories(root: &Path, ceiling: i64, skip: &SkipList) -> i64 {
 )]
 mod tests {
     use super::*;
+    use crate::exclusion::list::ExclusionList;
     use crate::protocol::RootRefusal;
-    use crate::scan::skiplist::SkipList;
     use std::path::{Path, PathBuf};
 
     // §10.1a: roots.add refuses `/`, a drive root, a home directory without a narrowing
@@ -155,7 +170,7 @@ mod tests {
         for i in 0..7 {
             std::fs::create_dir_all(dir.path().join(format!("d{i}")).join("inner")).unwrap();
         }
-        let skip = SkipList::default();
+        let skip = ExclusionList::default();
         assert_eq!(estimate_directories(dir.path(), 4, &skip), 4);
         assert_eq!(estimate_directories(dir.path(), 1_000, &skip), 15);
     }
@@ -168,13 +183,13 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         std::fs::create_dir_all(dir.path().join("node_modules").join("a").join("b")).unwrap();
         std::fs::create_dir_all(dir.path().join("src")).unwrap();
-        let skip = SkipList::default();
+        let skip = ExclusionList::default();
         assert_eq!(estimate_directories(dir.path(), 1_000, &skip), 3);
     }
 
     #[test]
     fn a_missing_directory_estimates_zero_and_never_panics() {
-        let skip = SkipList::default();
+        let skip = ExclusionList::default();
         assert_eq!(
             estimate_directories(&PathBuf::from("/nonexistent/x"), 100, &skip),
             0

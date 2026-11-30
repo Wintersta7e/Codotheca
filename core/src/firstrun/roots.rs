@@ -4,12 +4,14 @@ use std::collections::BTreeSet;
 use std::path::Path;
 use std::sync::Mutex;
 
+use crate::exclusion::list::ExclusionList;
+use crate::exclusion::store::normalise_dialog_path;
 use crate::exclusion::visibility::project_visible;
-use crate::index::path::PathPlatform;
+use crate::index::path::{PathPlatform, StoredPath};
 use crate::index::IndexError;
 use crate::projects::current::IS_CURRENT_SQL;
 use crate::protocol::{LocationKind, Root, RootAdd, RootProvenance, RootRefusal, RootState};
-use crate::scan::skiplist::SkipList;
+use crate::scan::run::platform_of;
 
 /// The path keys the last `roots.suggest` produced.
 ///
@@ -52,8 +54,9 @@ pub struct AddParams<'a> {
     pub confirm_large: bool,
     /// The home directory, which a root may not be on its own (§10.1a).
     pub home: &'a Path,
-    /// The directories the estimate does not descend into.
-    pub skip: &'a SkipList,
+    /// The list in force: the estimate descends into nothing it covers (GA38), and a path under
+    /// one of its path entries is refused (§56.4).
+    pub exclusions: &'a ExclusionList,
     /// The latest suggestions; a suggested path is never estimated (§10.1b).
     pub cache: &'a SuggestionCache,
     /// The platform whose rules fold the path into its comparison key (R2).
@@ -68,16 +71,15 @@ pub struct AddParams<'a> {
     pub ceiling_for_tests: i64,
 }
 
-impl AddParams<'_> {
-    const fn kind(&self) -> LocationKind {
-        if self.distro.is_empty() {
-            match self.platform {
-                PathPlatform::Windows => LocationKind::Win,
-                PathPlatform::Unix => LocationKind::Linux,
-            }
-        } else {
-            LocationKind::Wsl
+/// The side a root lives on: the host's own for an empty distro, else the distro's.
+const fn kind_of(platform: PathPlatform, distro: &str) -> LocationKind {
+    if distro.is_empty() {
+        match platform {
+            PathPlatform::Windows => LocationKind::Win,
+            PathPlatform::Unix => LocationKind::Linux,
         }
+    } else {
+        LocationKind::Wsl
     }
 }
 
@@ -108,17 +110,35 @@ pub fn add_root(
         return Ok(refused(refusal, None));
     }
 
-    // R2: `path_key` takes the platform explicitly; it is never decided by the host.
-    let key = crate::paths::path_key(&path, params.platform);
-    let kind = params.kind();
-    if already_a_root(conn, kind_str(kind), params.distro, &key)? {
+    // §56.4: the one normaliser an exclusion's path also goes through — a verbatim prefix
+    // stripped, a WSL bridge path the distro's own Linux path — so the two key alike.
+    let (bytes, distro, _) = normalise_dialog_path(params.path_bytes, params.distro);
+    let kind = kind_of(params.platform, &distro);
+    // GA36: keyed by the platform the root's kind implies. A WSL root's copies keep case, so a
+    // key folded by a Windows host's rules would hold none of them.
+    let key = StoredPath::from_bytes(bytes.clone(), platform_of(kind_str(kind)))
+        .key()
+        .to_vec();
+    if already_a_root(conn, kind_str(kind), &distro, &key)? {
         return Ok(refused(RootRefusal::AlreadyARoot, None));
     }
+    // §56.4's inverse order: a folder the user excluded is not walked as a root either.
+    if params
+        .exclusions
+        .paths()
+        .iter()
+        .any(|e| e.distro == distro && crate::paths::is_under(&key, &e.match_key))
+    {
+        return Ok(refused(RootRefusal::Excluded, None));
+    }
 
-    // §10.1b: the estimate is itself a directory read, taken only on a dialog pick.
-    if !params.confirm_large && !params.cache.contains(&key) {
+    // §10.1b: the estimate is itself a directory read, taken only on a dialog pick. It reads the
+    // host's own path, which is what a suggestion was remembered by (R2: the host's rules).
+    let host_key = crate::paths::path_key(&path, params.platform);
+    if !params.confirm_large && !params.cache.contains(&host_key) {
         let ceiling = params.ceiling_for_tests;
-        let estimated = crate::firstrun::refuse::estimate_directories(&path, ceiling, params.skip);
+        let estimated =
+            crate::firstrun::refuse::estimate_directories(&path, ceiling, params.exclusions);
         if estimated >= ceiling {
             return Ok(refused(RootRefusal::TooManyDirectories, Some(estimated)));
         }
@@ -131,10 +151,10 @@ pub fn add_root(
          VALUES (?1, ?2, ?3, ?4, ?5, 1, ?6, 0, ?7)",
         rusqlite::params![
             kind_str(kind),
-            params.distro,
-            params.path_bytes,
+            distro,
+            bytes,
             key,
-            crate::paths::path_display(&path),
+            crate::paths::path_display(&crate::paths::path_from_bytes(&bytes)),
             match params.provenance {
                 RootProvenance::Dialog => "user",
                 _ => "suggested",
@@ -158,12 +178,14 @@ fn already_a_root(
     key: &[u8],
 ) -> Result<bool, IndexError> {
     let mut stmt = conn.prepare(
-        "SELECT path_key FROM scan_root WHERE kind = ?1 AND distro = ?2 AND enabled = 1",
+        "SELECT path_bytes FROM scan_root WHERE kind = ?1 AND distro = ?2 AND enabled = 1",
     )?;
     let rows = stmt.query_map(rusqlite::params![kind, distro], |r| r.get::<_, Vec<u8>>(0))?;
-    for existing in rows {
-        let existing = existing?;
-        if existing == key || crate::paths::is_under(key, &existing) {
+    for bytes in rows {
+        // GA36: keyed from the bytes, never the stored key a host may have folded wrongly.
+        let existing = StoredPath::from_bytes(bytes?, platform_of(kind));
+        let existing = existing.key();
+        if existing == key || crate::paths::is_under(key, existing) {
             return Ok(true);
         }
     }
@@ -180,7 +202,7 @@ fn already_a_root(
 /// Returns [`IndexError`] when the read fails.
 pub fn root_row(conn: &rusqlite::Connection, id: i64) -> Result<Option<Root>, IndexError> {
     let mut stmt = conn.prepare(
-        "SELECT id, kind, distro, enabled, descend_into_repos, added_by, added_at, path_key
+        "SELECT id, kind, distro, enabled, descend_into_repos, added_by, added_at, path_bytes
            FROM scan_root WHERE id = ?1",
     )?;
     let mut rows = stmt.query(rusqlite::params![id])?;
@@ -191,11 +213,12 @@ pub fn root_row(conn: &rusqlite::Connection, id: i64) -> Result<Option<Root>, In
     let distro: String = row.get(2)?;
     let added_by: String = row.get(5)?;
     let enabled: i64 = row.get(3)?;
-    let path_key: Vec<u8> = row.get(7)?;
+    // GA36: the root's key from its bytes, as its copies were keyed, never the stored column.
+    let root_key = StoredPath::from_bytes(row.get(7)?, platform_of(&kind));
     let reach = if enabled == 0 {
         Reach::Uncounted
     } else {
-        reach(conn, id, &kind, &distro, &path_key)?
+        reach(conn, id, &kind, &distro, root_key.key())?
     };
     let root = Root {
         id: crate::protocol::RootId(row.get(0)?),
@@ -409,9 +432,9 @@ pub fn set_descend(
 )]
 mod tests {
     use super::*;
+    use crate::exclusion::list::ExclusionList;
     use crate::index::path::PathPlatform;
     use crate::protocol::{RootProvenance, RootRefusal, RootState};
-    use crate::scan::skiplist::SkipList;
     use std::path::Path;
 
     /// A migrated, empty database. The `TempDir` is returned so it outlives the `Index`.
@@ -424,14 +447,14 @@ mod tests {
     fn params<'a>(
         path: &'a str,
         confirm: bool,
-        skip: &'a SkipList,
+        skip: &'a ExclusionList,
         cache: &'a SuggestionCache,
     ) -> AddParams<'a> {
         AddParams {
             path_bytes: path.as_bytes(),
             confirm_large: confirm,
             home: Path::new("/home/u"),
-            skip,
+            exclusions: skip,
             cache,
             platform: PathPlatform::Unix,
             distro: "",
@@ -471,7 +494,7 @@ mod tests {
     fn a_good_path_is_written_once_and_reported_back() {
         let (_dir, index) = open();
         let conn = index.conn();
-        let skip = SkipList::default();
+        let skip = ExclusionList::default();
         let cache = SuggestionCache::new();
         let added = add_root(conn, &params("/home/u/dev", false, &skip, &cache)).unwrap();
         let root = added.root.expect("a root");
@@ -488,7 +511,7 @@ mod tests {
     fn adding_the_same_path_twice_is_refused_with_a_reason() {
         let (_dir, index) = open();
         let conn = index.conn();
-        let skip = SkipList::default();
+        let skip = ExclusionList::default();
         let cache = SuggestionCache::new();
         add_root(conn, &params("/home/u/dev", false, &skip, &cache)).unwrap();
         let again = add_root(conn, &params("/home/u/dev", false, &skip, &cache)).unwrap();
@@ -500,7 +523,7 @@ mod tests {
     fn a_path_already_covered_by_an_enabled_root_is_refused() {
         let (_dir, index) = open();
         let conn = index.conn();
-        let skip = SkipList::default();
+        let skip = ExclusionList::default();
         let cache = SuggestionCache::new();
         add_root(conn, &params("/home/u/dev", false, &skip, &cache)).unwrap();
         let inner = add_root(conn, &params("/home/u/dev/inner", false, &skip, &cache)).unwrap();
@@ -511,7 +534,7 @@ mod tests {
     fn the_three_shape_refusals_reach_the_reply() {
         let (_dir, index) = open();
         let conn = index.conn();
-        let skip = SkipList::default();
+        let skip = ExclusionList::default();
         let cache = SuggestionCache::new();
         let root = add_root(conn, &params("/", false, &skip, &cache)).unwrap();
         assert_eq!(root.refused_because, Some(RootRefusal::FilesystemRoot));
@@ -533,7 +556,7 @@ mod tests {
         }
         let (_db, index) = open();
         let conn = index.conn();
-        let skip = SkipList::default();
+        let skip = ExclusionList::default();
         let cache = SuggestionCache::new();
         let text = dir.path().to_string_lossy().into_owned();
 
@@ -556,7 +579,7 @@ mod tests {
         }
         let (_db, index) = open();
         let conn = index.conn();
-        let skip = SkipList::default();
+        let skip = ExclusionList::default();
         let cache = SuggestionCache::new();
         let text = dir.path().to_string_lossy().into_owned();
 
@@ -576,7 +599,7 @@ mod tests {
     fn the_set_is_listed_in_the_order_it_was_added_and_no_count_is_invented() {
         let (_dir, index) = open();
         let conn = index.conn();
-        let skip = SkipList::default();
+        let skip = ExclusionList::default();
         let cache = SuggestionCache::new();
         assert!(
             list_roots(conn).unwrap().is_empty(),
@@ -607,7 +630,7 @@ mod tests {
     fn a_walked_root_counts_live_projects_under_it_and_only_while_enabled() {
         let (_dir, index) = open();
         let conn = index.conn();
-        let skip = SkipList::default();
+        let skip = ExclusionList::default();
         let cache = SuggestionCache::new();
         let root = add_root(conn, &params("/home/u/dev", false, &skip, &cache))
             .unwrap()
@@ -643,7 +666,7 @@ mod tests {
     fn a_hidden_project_leaves_its_roots_count() {
         let (_dir, index) = open();
         let conn = index.conn();
-        let skip = SkipList::default();
+        let skip = ExclusionList::default();
         let cache = SuggestionCache::new();
         let root = add_root(conn, &params("/home/u/dev", false, &skip, &cache))
             .unwrap()
@@ -674,7 +697,7 @@ mod tests {
     fn removing_a_root_removes_the_root_row_and_deletes_nothing_else() {
         let (_dir, index) = open();
         let conn = index.conn();
-        let skip = SkipList::default();
+        let skip = ExclusionList::default();
         let cache = SuggestionCache::new();
         let id = add_root(conn, &params("/home/u/dev", false, &skip, &cache))
             .unwrap()
@@ -708,7 +731,7 @@ mod tests {
     fn disabling_a_root_keeps_the_row_and_flips_only_the_flag() {
         let (_dir, index) = open();
         let conn = index.conn();
-        let skip = SkipList::default();
+        let skip = ExclusionList::default();
         let cache = SuggestionCache::new();
         let id = add_root(conn, &params("/home/u/dev", false, &skip, &cache))
             .unwrap()
@@ -734,7 +757,7 @@ mod tests {
     fn the_descend_toggle_is_independent_of_the_enabled_one() {
         let (_dir, index) = open();
         let conn = index.conn();
-        let skip = SkipList::default();
+        let skip = ExclusionList::default();
         let cache = SuggestionCache::new();
         let id = add_root(conn, &params("/home/u/dev", false, &skip, &cache))
             .unwrap()

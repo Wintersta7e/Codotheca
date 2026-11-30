@@ -5,7 +5,7 @@
 //! [`ExclusionGate`](super::gate::ExclusionGate), so every question asked of one list gets one
 //! answer however long the asker holds it.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use crate::index::path::{PathPlatform, StoredPath};
 use crate::paths::{is_under, path_from_bytes, path_key};
@@ -154,28 +154,55 @@ impl ExclusionList {
         self.covers_key(key, |dir| self.names.user_skips(dir))
     }
 
+    /// What covers `key`, named for a refusal: the first path entry of its distro holding it,
+    /// else the first name naming a directory strictly below its root down to the copy itself.
+    #[must_use]
+    pub fn cover(&self, key: &LocationKey) -> Option<Cover<'_>> {
+        if let Some(entry) = self.path_cover(key) {
+            return Some(Cover::Path(entry));
+        }
+        let (path, below) = below_root(key)?;
+        path.ancestors()
+            .take(below)
+            .find_map(|dir| self.names.naming(dir))
+            .map(Cover::Name)
+    }
+
     /// A path entry holds `key`, or `named` holds a directory strictly below its root down to
     /// the copy itself.
     fn covers_key(&self, key: &LocationKey, named: impl Fn(&Path) -> bool) -> bool {
-        if self
-            .paths
-            .iter()
-            .any(|e| e.distro == key.distro && is_under(&key.path_key, &e.match_key))
-        {
+        if self.path_cover(key).is_some() {
             return true;
         }
-        let Some(root) = &key.root_path_bytes else {
-            return false;
-        };
-        // How many of the copy's own path components lie below its root, counted on the keys so
-        // that a root spelled in another case still bounds the walk up (GA36).
-        let root_key = StoredPath::from_bytes(root.clone(), platform_of(key.kind.as_str()));
-        let below = components(&key.path_key).saturating_sub(components(root_key.key()));
-        path_from_bytes(&key.path_bytes)
-            .ancestors()
-            .take(below)
-            .any(named)
+        below_root(key).is_some_and(|(path, below)| path.ancestors().take(below).any(named))
     }
+
+    /// The first path entry of `key`'s distro that holds it.
+    fn path_cover(&self, key: &LocationKey) -> Option<&PathEntry> {
+        self.paths
+            .iter()
+            .find(|e| e.distro == key.distro && is_under(&key.path_key, &e.match_key))
+    }
+}
+
+/// What an [`ExclusionList::cover`] found covering a copy.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Cover<'a> {
+    /// A user path entry holds the copy.
+    Path(&'a PathEntry),
+    /// This entry, verbatim — a built-in or the user's — names a directory strictly below the
+    /// copy's root down to the copy itself.
+    Name(&'a str),
+}
+
+/// The copy's own path and how many of its components lie below its root, or `None` when no
+/// root holds it: a name then has nothing to lie below.
+fn below_root(key: &LocationKey) -> Option<(PathBuf, usize)> {
+    let root = key.root_path_bytes.as_ref()?;
+    // Counted on the keys so that a root spelled in another case still bounds the walk up (GA36).
+    let root_key = StoredPath::from_bytes(root.clone(), platform_of(key.kind.as_str()));
+    let below = components(&key.path_key).saturating_sub(components(root_key.key()));
+    Some((path_from_bytes(&key.path_bytes), below))
 }
 
 /// The number of components in a `path_key`, whose separators are already one `/` each.

@@ -5,8 +5,9 @@
 //! swap, and `store` owns the `scan_exclusion` rows, the dialog-path normaliser,
 //! `location.excluded` and their sidecar section. `visibility` is the one SQL text that reads
 //! `location.excluded` back to decide whether a project is on the shelf. `purge` clears what a
-//! newly covered copy had read.
+//! newly covered copy had read. `commands` answers `exclusions.*`.
 
+pub mod commands;
 pub mod gate;
 pub mod list;
 pub mod purge;
