@@ -12,6 +12,7 @@ import { evaluateQuery } from '../shelf/evaluate';
 import { turnCountsOf } from './FirstRunHost';
 import { buildQueryContext } from './queryContext';
 import { fakeAppDeps, type FakeAppDeps } from './testDeps';
+import { bumpLibraryEpoch } from './libraryEpoch';
 import { AUTHORSHIP_REREAD_MS, useLibrary, type LibraryState } from './useLibrary';
 
 function page(rows: readonly ProjectRow[], generation = 3): ProjectPage {
@@ -66,6 +67,33 @@ const isBareList = (call: { name: string; args: unknown }): boolean =>
 const lists = (fake: FakeAppDeps): number => fake.calls.filter(isBareList).length;
 
 describe('useLibrary', () => {
+  it('§56.8: a coverage change re-reads the library, and the excluded row arrives flagged', async () => {
+    // No event carries `isExcluded` (GA39); the epoch is how an apply reaches the store.
+    let excluded = false;
+    const fake = fakeAppDeps({
+      'projects.list': ({ query }) =>
+        page(
+          query === 'is:excluded' && excluded
+            ? [row(1, { isExcluded: true })]
+            : query === null && !excluded
+              ? [row(1)]
+              : [],
+        ),
+    });
+    const view = mount(fake);
+    await waitFor(() => {
+      expect(view.last().rows?.map((r) => r.isExcluded)).toEqual([false]);
+    });
+    excluded = true;
+    act(() => {
+      bumpLibraryEpoch();
+    });
+    await waitFor(() => {
+      expect(view.last().rows?.map((r) => r.isExcluded)).toEqual([true]);
+    });
+    expect(lists(fake)).toBe(2);
+  });
+
   it('GA39: a reload holds the hidden, reference and excluded rows the bare list leaves out', async () => {
     // The core's bare answer drops every flagged row (`in_base_set`); the evaluator applies the
     // base predicate itself, so the store must hold them or `is:hidden` finds nothing.

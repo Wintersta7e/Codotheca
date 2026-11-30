@@ -14,6 +14,7 @@ import { createContext, useContext } from 'react';
 import type {
   CommitSuggestionReply,
   CommitSuggestionRequest,
+  PickRootReply,
   RevealTarget,
   ShortcutState,
 } from '../../shared/channels';
@@ -22,6 +23,7 @@ import type { EffectsTier, EffectsTierSource } from '../../shared/effectsTier';
 import { isRebuildReport, type RebuildReport } from '../../shared/rebuildReport';
 import type { TargetVerification } from '../../generated/protocol';
 import { call } from '../core/call';
+import { bumpLibraryEpoch } from './libraryEpoch';
 import { createEventFanout, type ProjectPageDeps } from '../project/deps';
 
 // R12/R16: one fan-out, not two. `createEventFanout` is imported from the module that owns it —
@@ -115,6 +117,19 @@ export function useAppDeps(): AppDeps {
   return deps;
 }
 
+/**
+ * §56.8: a root added changes which copies a path exclusion covers, so every reader of the
+ * library re-reads. A failure whose outcome is unknown may have landed, so it re-reads too.
+ * `roots.remove` has no renderer caller yet; the one that lands it bumps the same way.
+ */
+function afterRootReply<R extends PickRootReply | CommitSuggestionReply>(reply: R): R {
+  const landed =
+    (reply.kind === 'added' && reply.add.root !== null) ||
+    (reply.kind === 'failed' && reply.error.outcome === 'unknown');
+  if (landed) bumpLibraryEpoch();
+  return reply;
+}
+
 export function createDefaultAppDeps(): AppDeps {
   const bridge = window.codotheca;
   const nowMs = (): number => Date.now();
@@ -133,8 +148,8 @@ export function createDefaultAppDeps(): AppDeps {
     }),
     now: () => Math.floor(nowMs() / 1000),
     nowMs,
-    pickRoot: (confirmLarge) => bridge.pickRoot(confirmLarge),
-    commitSuggestion: (row) => bridge.commitSuggestion(row),
+    pickRoot: (confirmLarge) => bridge.pickRoot(confirmLarge).then(afterRootReply),
+    commitSuggestion: (row) => bridge.commitSuggestion(row).then(afterRootReply),
     pickExecutable: (scope) => bridge.pickExecutable(scope),
     reveal: (target) => bridge.reveal(target),
     indexLocation: () => bridge.indexLocation(),

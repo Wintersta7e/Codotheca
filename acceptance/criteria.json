@@ -17878,19 +17878,19 @@
       "checks": [
         {
           "id": "AC-P4-56-16",
-          "status": "deferred",
+          "status": "automated",
           "runner": "cargo",
           "owner": "p4-56a",
-          "test": "exclusion_outcomes::ac_p4_56_16",
+          "test": "exclusion_outcomes::ac_p4_56_16_a_fully_excluded_project_answers_not_computed_and_keeps_its_own_facts",
           "assert": "Through projects.list: isExcluded true; it leaves the bare query, the palette and every count; is:excluded reaches it; sessions, notes, XP, flags and project_committer are kept; every project-scope purge row is gone; projects.get, projects.peek, the health reading and completion return not computed, never zero or clean; repository-evidenced project_check keys read unknown with reason notObserved (GA22)."
         },
         {
           "id": "AC-P4-56-16-page",
-          "status": "deferred",
+          "status": "automated",
           "runner": "vitest",
           "owner": "p4-56a",
-          "test": "app/src/renderer/project/excludedPage.test.tsx::AC-P4-56-16",
-          "assert": "As amended by GA20 and GA22: the fully excluded project's page draws no CONDITION panel, and its shields follow the shield table (LICENSE and RELEASE UNKNOWN, BUILD from the kept ciGreen, the star as observed)."
+          "test": "AC-P4-56-16 an open page under a new exclusion re-reads projects.get after an apply without remounting, and its NULL band reaches the page",
+          "assert": "As amended by GA20 and GA22: an open page re-reads projects.get when the library epoch moves, without remounting, and the fully excluded project's NULL conditionSignal reaches the page (no signal needle). The panel's absence is AC-P4-53-5's; the shield table (LICENSE and RELEASE UNKNOWN, BUILD from the kept ciGreen, the star as observed) is drawn by the shields' own checks."
         }
       ]
     },
@@ -17902,10 +17902,10 @@
       "checks": [
         {
           "id": "AC-P4-56-17",
-          "status": "deferred",
+          "status": "automated",
           "runner": "cargo",
           "owner": "p4-56a",
-          "test": "exclusion_outcomes::ac_p4_56_17",
+          "test": "exclusion_outcomes::ac_p4_56_17_a_project_with_one_copy_excluded_keeps_its_page_but_the_copys_own_facts",
           "assert": "One copy excluded and one allowed: isExcluded false; project-keyed rows kept; the excluded copy's branch, latest_tag_name and latest_tag_basis NULL, presence unscanned, not primary; the blob cache empty; the page unchanged except facts only the excluded copy supplied, which read not computed until an allowed copy's next walk (GA34)."
         }
       ]

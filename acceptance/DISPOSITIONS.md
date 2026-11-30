@@ -367,8 +367,8 @@ One row per criterion; the disposition is the weakest of its checks.
 
 | Disposition | Criteria | Checks |
 |---|---|---|
-| automated | 91 | 283 |
-| deferred | 218 | 445 |
+| automated | 93 | 286 |
+| deferred | 216 | 442 |
 | manual | 23 | 27 |
 | unmeasurable | 0 | 0 |
 | external | 0 | 0 |
@@ -696,8 +696,8 @@ One row per criterion; the disposition is the weakest of its checks.
 | P4-56-13 | automated | the exclusion gate audit | `AC-P4-56-13` automated, runs now — `exclusion_audit::ac_p4_56_13_the_gate_audit_drives_every_row_against_one_covered_copy` |
 | P4-56-14 | automated | add during a job | `AC-P4-56-14` automated, runs now — `exclusion_interleave::ac_p4_56_14_an_add_during_a_job_or_another_projects_scan_lands_nothing` |
 | P4-56-15 | automated | mid-walk | `AC-P4-56-15` automated, runs now — `exclusion_interleave::ac_p4_56_15_an_add_while_the_walk_is_parked_stops_descent_without_a_restart` |
-| P4-56-16 | deferred | a fully excluded project leaves | `AC-P4-56-16` deferred, plan p4-56a — `exclusion_outcomes::ac_p4_56_16`<br>`AC-P4-56-16-page` deferred, plan p4-56a — `app/src/renderer/project/excludedPage.test.tsx::AC-P4-56-16` |
-| P4-56-17 | deferred | mixed copies | `AC-P4-56-17` deferred, plan p4-56a — `exclusion_outcomes::ac_p4_56_17` |
+| P4-56-16 | automated | a fully excluded project leaves | `AC-P4-56-16` automated, runs now — `exclusion_outcomes::ac_p4_56_16_a_fully_excluded_project_answers_not_computed_and_keeps_its_own_facts`<br>`AC-P4-56-16-page` automated, runs now — `AC-P4-56-16 an open page under a new exclusion re-reads projects.get after an apply without remounting, and its NULL band reaches the page` |
+| P4-56-17 | automated | mixed copies | `AC-P4-56-17` automated, runs now — `exclusion_outcomes::ac_p4_56_17_a_project_with_one_copy_excluded_keeps_its_page_but_the_copys_own_facts` |
 | P4-56-18 | automated | removal | `AC-P4-56-18` automated, runs now — `exclusion_remove::ac_p4_56_18_a_removed_exclusion_returns_the_project_and_reads_nothing_until_a_trigger` |
 | P4-56-19 | manual | path keys on both platforms | `AC-P4-56-19` automated, runs now — `exclusion_commands::ac_p4_56_19_a_non_utf8_path_entry_round_trips_and_covers_its_location`<br>`AC-P4-56-19-win` manual, gate `WINDOWS-NATIVE` |
 | P4-56-20 | automated | exclusion refusals | `AC-P4-56-20` automated, runs now — `exclusion_commands::ac_p4_56_20_each_refusal_answers_from_its_input` |

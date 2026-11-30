@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { ErrorCode, ProjectDetail, ProjectId, SceneHash } from '../../generated/protocol';
 import type { RendererEvent } from '../../shared/channels';
+import { useLibraryEpoch } from '../app/libraryEpoch';
 import { CommandError, useProjectPageDeps } from './deps';
 
 export type DetailState =
@@ -95,6 +96,16 @@ export function useProjectDetail(projectId: ProjectId): DetailHandle {
     setRedirectedTo(null);
     reload();
   }, [reload]);
+
+  // §56.8 (GA3): a coverage change re-reads the open page in place — no `loading`, no remount —
+  // because no event carries what an exclusion purged.
+  const epoch = useLibraryEpoch();
+  const seenEpoch = useRef(epoch);
+  useEffect(() => {
+    if (seenEpoch.current === epoch) return;
+    seenEpoch.current = epoch;
+    reload();
+  }, [epoch, reload]);
 
   useEffect(
     () =>

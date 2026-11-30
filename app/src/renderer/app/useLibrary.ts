@@ -20,6 +20,7 @@ import type { LibraryPresence } from '../shelf/EmptyState.js';
 import { ProjectionStore } from '../shelf/projection.js';
 import type { ShelfRow } from '../shelf/row.js';
 import { isOnShelf } from '../shelf/visibility.js';
+import { useLibraryEpoch } from './libraryEpoch.js';
 import { LIBRARY_READS } from './libraryReads.js';
 import type { AppDeps } from './deps.js';
 
@@ -177,6 +178,16 @@ export function useLibrary(deps: AppDeps): LibraryState {
       live.current = false;
     };
   }, [reload]);
+
+  // §56.8 (GA3, GA39): an exclusion or root change moves `isExcluded`, which no event carries.
+  // The epoch is how it arrives; the re-read replaces the store as any reload does.
+  const epoch = useLibraryEpoch();
+  const seenEpoch = useRef(epoch);
+  useEffect(() => {
+    if (seenEpoch.current === epoch) return;
+    seenEpoch.current = epoch;
+    reload();
+  }, [epoch, reload]);
 
   // A run ending is not the last write a scan makes: its authorship jobs go on settling after it,
   // and a walk chain announces no row change. Without this re-read the rows read at the run's end
