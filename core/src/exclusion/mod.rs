@@ -4,9 +4,11 @@
 //! `list` answers every coverage question, `gate` holds the core's one list behind a pointer
 //! swap, and `store` owns the `scan_exclusion` rows, the dialog-path normaliser,
 //! `location.excluded` and their sidecar section. `visibility` is the one SQL text that reads
-//! `location.excluded` back to decide whether a project is on the shelf.
+//! `location.excluded` back to decide whether a project is on the shelf. `purge` clears what a
+//! newly covered copy had read.
 
 pub mod gate;
 pub mod list;
+pub mod purge;
 pub mod store;
 pub mod visibility;

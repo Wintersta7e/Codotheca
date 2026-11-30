@@ -18057,10 +18057,10 @@
       "checks": [
         {
           "id": "AC-P4-56-24",
-          "status": "deferred",
+          "status": "automated",
           "runner": "cargo",
           "owner": "p4-56a",
-          "test": "exclusion_purge::ac_p4_56_24",
+          "test": "exclusion_purge::ac_p4_56_24_every_derivable_registry_entry_has_a_purge_class",
           "assert": "Every Derivable registry entry has a purge class (GA24's five, project_check named as a section with its derived columns purged); the test prints the classified count and fails on a missing one."
         }
       ]

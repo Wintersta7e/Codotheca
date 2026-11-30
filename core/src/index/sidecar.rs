@@ -216,7 +216,8 @@ pub struct SectionSpec {
 ///
 /// 1. **Classify every new table and every new `project`/`location` column** in [`CLASSIFIED`]:
 ///    derivable, naming the producer that re-derives it, or a section. The registration gate,
-///    [`unclassified`], fails on anything unclassified.
+///    [`unclassified`], fails on anything unclassified. A derivable entry also takes its
+///    [`PurgeClass`] in [`PURGE_CLASSES`] (§56.6).
 /// 2. **A non-derivable table registers a [`SectionSpec`]** here: `name`, `owner` (`§NN`),
 ///    `scope` (`Global | Subject | NoScan`), `rule` (`Replace | RaiseOnly | WriteOnce | Latch`),
 ///    `preserves_ids` (every `AUTOINCREMENT` table whose ids name something outside the index),
@@ -826,6 +827,211 @@ pub const CLASSIFIED: &[(Entry, Classification)] = &[
         derivable(
             "recomputed from the restored exclusion list (exclusion::store::apply_coverage)",
         ),
+    ),
+];
+
+/// What §56.6's purge does with a derivable entry once an exclusion covers a copy it was read from.
+///
+/// Only a [`Classification::Derivable`] entry is ever purged: a rebuild writes it again, so
+/// deleting it loses nothing the user decided. `project_check` is a section, not derivable; the
+/// purge writes its derived columns only, and `exclusion::purge` names it on its own.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PurgeClass {
+    /// Cleared on, or deleted with, each copy the add newly covers.
+    Location,
+    /// Deleted or cleared for each project the add leaves fully excluded.
+    Project,
+    /// Deleted library-wide whenever an add covers a copy: no row names the project it came from,
+    /// and finding out would read the excluded repository.
+    LibraryCache,
+    /// Left standing because it holds no text authored inside a repository: numbers, timestamps,
+    /// hashes, enumerated values, or paths and names a kept row already carries. Says which.
+    NoRepositoryText(&'static str),
+    /// Left standing because U35 keeps it, whatever it holds (§56.6's "kept always" list).
+    KeptU35,
+}
+
+const NUMBERS: PurgeClass = PurgeClass::NoRepositoryText("numbers, flags or timestamps");
+const ENUMERATED: PurgeClass = PurgeClass::NoRepositoryText("an enumerated value");
+const HASHES: PurgeClass = PurgeClass::NoRepositoryText("an object id or a hash");
+const FORGE: PurgeClass =
+    PurgeClass::NoRepositoryText("read from the forge or the sync's own bookkeeping");
+const ADVISORY_DB: PurgeClass =
+    PurgeClass::NoRepositoryText("the advisory database's own records, keyed by its ids");
+const UNWRITTEN: PurgeClass = PurgeClass::NoRepositoryText("no writer sets it");
+
+/// The purge class of every [`Classification::Derivable`] entry in [`CLASSIFIED`], one each.
+///
+/// `core/tests/exclusion_purge.rs` fails on a derivable entry with no class, so a new table or
+/// column cannot land without deciding whether an exclusion purges it.
+pub const PURGE_CLASSES: &[(Entry, PurgeClass)] = &[
+    (Entry::Table("art_scene"), PurgeClass::KeptU35),
+    (Entry::Table("blob_finding"), PurgeClass::LibraryCache),
+    (Entry::Table("blob_scan"), PurgeClass::LibraryCache),
+    (Entry::Table("fts_commits"), PurgeClass::Project),
+    (Entry::Table("peek_cache"), PurgeClass::Project),
+    // It decides `authored_by_user`; U35 keeps it.
+    (Entry::Table("project_committer"), PurgeClass::KeptU35),
+    (Entry::Table("project_content_scan"), PurgeClass::Project),
+    (Entry::Table("project_dependency"), PurgeClass::Project),
+    (Entry::Table("project_dependency_scan"), PurgeClass::Project),
+    (Entry::Table("project_lockfile"), PurgeClass::Project),
+    (Entry::Table("project_job_state"), PurgeClass::Project),
+    // GA24: the covered copy's gitlinks go; an allowed copy's next walk writes them again.
+    (Entry::Table("submodule_edge"), PurgeClass::Location),
+    (Entry::Table("scan_problem"), PurgeClass::KeptU35),
+    (
+        Entry::Table("scan_run"),
+        PurgeClass::NoRepositoryText("the user's roots and a walk's counts and timestamps"),
+    ),
+    (Entry::Table("debt_item"), PurgeClass::Project),
+    (Entry::Table("debt_sweep"), PurgeClass::Project),
+    (Entry::Table("health_delta"), PurgeClass::KeptU35),
+    (Entry::Table("advisory"), ADVISORY_DB),
+    (Entry::Table("advisory_cve"), ADVISORY_DB),
+    // A triple is a package and version read from a lockfile; its matches go with it.
+    (Entry::Table("advisory_match"), PurgeClass::LibraryCache),
+    (Entry::Table("advisory_sweep"), NUMBERS),
+    (Entry::Table("advisory_triple"), PurgeClass::LibraryCache),
+    // Kept so a project that returns is not notified again of what it was already told.
+    (
+        Entry::Table("advisory_notified"),
+        PurgeClass::NoRepositoryText("an advisory id and when it was told"),
+    ),
+    (Entry::Table("remote_ci_run"), PurgeClass::KeptU35),
+    (Entry::Table("remote_repo"), PurgeClass::KeptU35),
+    (Entry::Table("remote_topic"), PurgeClass::KeptU35),
+    (Entry::Table("project_account"), FORGE),
+    (Entry::Table("sync_budget"), FORGE),
+    (Entry::Table("sync_task_state"), FORGE),
+    (
+        Entry::Table("install_run"),
+        PurgeClass::NoRepositoryText("the paths the user chose and an install's outcome"),
+    ),
+    // `project`, column by column.
+    (Entry::Column("project", "id"), NUMBERS),
+    (Entry::Column("project", "ambiguous_lineage"), NUMBERS),
+    (Entry::Column("project", "association_kind"), ENUMERATED),
+    (Entry::Column("project", "parent_project_id"), NUMBERS),
+    (
+        Entry::Column("project", "submodule_path"),
+        PurgeClass::NoRepositoryText("derivable from the two kept location paths"),
+    ),
+    (
+        Entry::Column("project", "name"),
+        PurgeClass::NoRepositoryText("the copy's directory name, a component of its kept path"),
+    ),
+    (Entry::Column("project", "owner"), UNWRITTEN),
+    (Entry::Column("project", "description"), PurgeClass::Project),
+    (
+        Entry::Column("project", "description_source"),
+        PurgeClass::Project,
+    ),
+    (Entry::Column("project", "primary_language"), ENUMERATED),
+    (
+        Entry::Column("project", "language_bytes"),
+        PurgeClass::NoRepositoryText("byte counts per detected language"),
+    ),
+    (Entry::Column("project", "archetype"), ENUMERATED),
+    (Entry::Column("project", "first_commit_at"), NUMBERS),
+    (
+        Entry::Column("project", "first_commit_tz_offset_min"),
+        NUMBERS,
+    ),
+    (Entry::Column("project", "first_commit_sha"), HASHES),
+    (Entry::Column("project", "last_commit_at"), NUMBERS),
+    (
+        Entry::Column("project", "last_commit_subject"),
+        PurgeClass::Project,
+    ),
+    (Entry::Column("project", "last_user_commit_at"), NUMBERS),
+    (Entry::Column("project", "last_interaction_at"), NUMBERS),
+    (Entry::Column("project", "last_touched_at"), NUMBERS),
+    (
+        Entry::Column("project", "condition_signal"),
+        PurgeClass::Project,
+    ),
+    (
+        Entry::Column("project", "condition_material"),
+        PurgeClass::Project,
+    ),
+    (Entry::Column("project", "is_shallow"), NUMBERS),
+    (Entry::Column("project", "is_fork"), NUMBERS),
+    (Entry::Column("project", "is_bare"), UNWRITTEN),
+    (Entry::Column("project", "authored_by_user"), NUMBERS),
+    (Entry::Column("project", "is_reference"), NUMBERS),
+    (
+        Entry::Column("project", "completion_lit"),
+        PurgeClass::Project,
+    ),
+    (
+        Entry::Column("project", "completion_applicable"),
+        PurgeClass::Project,
+    ),
+    (Entry::Column("project", "size_tracked_bytes"), NUMBERS),
+    (Entry::Column("project", "size_worktree_bytes"), UNWRITTEN),
+    (Entry::Column("project", "tracked_files"), NUMBERS),
+    (Entry::Column("project", "art_scene_hash"), HASHES),
+    (Entry::Column("project", "art_state"), ENUMERATED),
+    (Entry::Column("project", "slow_repo"), UNWRITTEN),
+    (Entry::Column("project", "error_kind"), UNWRITTEN),
+    (Entry::Column("project", "error_detail"), UNWRITTEN),
+    (Entry::Column("project", "error_at"), UNWRITTEN),
+    (Entry::Column("project", "updated_at"), NUMBERS),
+    (Entry::Column("project", "provider"), ENUMERATED),
+    (Entry::Column("project", "provider_repo_id"), FORGE),
+    (Entry::Column("project", "remote_link_basis"), ENUMERATED),
+    // `location`, column by column.
+    (Entry::Column("location", "id"), NUMBERS),
+    (Entry::Column("location", "project_id"), NUMBERS),
+    (Entry::Column("location", "volume_key"), HASHES),
+    (Entry::Column("location", "store_key"), HASHES),
+    (Entry::Column("location", "repo_kind"), ENUMERATED),
+    (
+        Entry::Column("location", "common_dir_bytes"),
+        PurgeClass::NoRepositoryText("the path of the copy's own git directory"),
+    ),
+    (Entry::Column("location", "common_dir_key"), HASHES),
+    (Entry::Column("location", "scan_generation"), NUMBERS),
+    (Entry::Column("location", "last_seen_at"), NUMBERS),
+    // Not text, but the purge writes it: a covered copy reads `unscanned`.
+    (Entry::Column("location", "presence"), PurgeClass::Location),
+    (Entry::Column("location", "branch"), PurgeClass::Location),
+    (Entry::Column("location", "ahead"), NUMBERS),
+    (Entry::Column("location", "behind"), NUMBERS),
+    (Entry::Column("location", "stash_count"), NUMBERS),
+    (Entry::Column("location", "tag_count"), NUMBERS),
+    (
+        Entry::Column("location", "latest_tag_name"),
+        PurgeClass::Location,
+    ),
+    (
+        Entry::Column("location", "latest_tag_basis"),
+        PurgeClass::Location,
+    ),
+    (
+        Entry::Column("location", "interrupted_op"),
+        PurgeClass::Location,
+    ),
+    (Entry::Column("location", "head_oid"), HASHES),
+    (Entry::Column("location", "refstate_observed_at"), NUMBERS),
+    (Entry::Column("location", "refstate_basis"), HASHES),
+    (Entry::Column("location", "fetch_head_at"), NUMBERS),
+    (Entry::Column("location", "reflog_tail_at"), NUMBERS),
+    (Entry::Column("location", "archive_reached"), NUMBERS),
+    (Entry::Column("location", "last_push_at"), NUMBERS),
+    (
+        Entry::Column("location", "last_push_tz_offset_min"),
+        NUMBERS,
+    ),
+    (Entry::Column("location", "push_record"), ENUMERATED),
+    (Entry::Column("location", "is_dirty"), NUMBERS),
+    (Entry::Column("location", "untracked_count"), NUMBERS),
+    (Entry::Column("location", "worktree_observed_at"), NUMBERS),
+    (Entry::Column("location", "worktree_newest_mtime"), NUMBERS),
+    (
+        Entry::Column("location", "excluded"),
+        PurgeClass::NoRepositoryText("the exclusion list's own answer"),
     ),
 ];
 

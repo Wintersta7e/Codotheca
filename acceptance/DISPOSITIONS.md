@@ -367,8 +367,8 @@ One row per criterion; the disposition is the weakest of its checks.
 
 | Disposition | Criteria | Checks |
 |---|---|---|
-| automated | 85 | 276 |
-| deferred | 224 | 452 |
+| automated | 86 | 277 |
+| deferred | 223 | 451 |
 | manual | 23 | 27 |
 | unmeasurable | 0 | 0 |
 | external | 0 | 0 |
@@ -704,7 +704,7 @@ One row per criterion; the disposition is the weakest of its checks.
 | P4-56-21 | deferred | preview equals apply | `AC-P4-56-21` deferred, plan p4-56a — `exclusion_commands::ac_p4_56_21` |
 | P4-56-22 | deferred | exclusions round-trip | `AC-P4-56-22` deferred, plan p4-56a — `exclusion_roundtrip::ac_p4_56_22` |
 | P4-56-23 | automated | one visibility predicate | `AC-P4-56-23` automated, runs now — `visibility_fragment::ac_p4_56_23_every_is_hidden_read_in_core_is_the_fragment_or_classified`<br>`AC-P4-56-23-bare` automated, runs now — `visibility_fragment::ac_p4_56_23_a_fully_excluded_project_leaves_the_bare_query_and_every_count`<br>`AC-P4-56-23-renderer` automated, runs now — `AC-P4-56-23: every renderer reader of isHidden/isExcluded is isOnShelf or classified`<br>`AC-P4-56-23-evaluate` automated, runs now — `evaluateQuery AC-P4-56-23: a fully excluded row leaves the bare query and is:excluded alone brings it back`<br>`AC-P4-56-23-counts` automated, runs now — `shelfCounts AC-P4-56-23: never counts a fully excluded row in the total` |
-| P4-56-24 | deferred | the purge classification | `AC-P4-56-24` deferred, plan p4-56a — `exclusion_purge::ac_p4_56_24` |
+| P4-56-24 | automated | the purge classification | `AC-P4-56-24` automated, runs now — `exclusion_purge::ac_p4_56_24_every_derivable_registry_entry_has_a_purge_class` |
 | P4-56-25 | automated | exclusions reach the WSL worker | `AC-P4-56-25` automated, runs now — `exclusion_wsl::ac_p4_56_25_the_request_carries_the_names_and_this_distros_path_bytes`<br>`AC-P4-56-25-walk` automated, runs now — `exclusion_wsl::ac_p4_56_25_the_workers_walk_skips_a_user_name_and_a_path_entry` |
 | P4-56-26 | deferred | group 3 is real | `AC-P4-56-26` deferred, plan p4-56a — `app/src/renderer/settings/groupsExclusions.test.tsx::AC-P4-56-26` |
 

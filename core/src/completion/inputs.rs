@@ -54,6 +54,11 @@ pub fn gather(
         // A row that is not there, or one that was absorbed by a merge, is nothing to score.
         return Ok(Err(NotScorable::NotComputed));
     };
+    // [p4-gaps §56.6] A fully excluded project's repository-read checks were purged; no trigger
+    // may read them back from what is left. One guard here covers all three evaluator triggers.
+    if crate::exclusion::visibility::is_fully_excluded(conn, project)? {
+        return Ok(Err(NotScorable::NotComputed));
+    }
     if gates.is_reference {
         return Ok(Err(NotScorable::Reference));
     }
