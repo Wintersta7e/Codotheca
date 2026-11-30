@@ -417,7 +417,8 @@ fn count(n: usize) -> u32 {
 }
 
 /// Commit `tx`. Under `testkit` the failure point [`fail_next_commit`] arms fails it instead,
-/// rolling it back, so the swap-back is reachable without breaking SQLite.
+/// rolling it back, so the swap-back is reachable without breaking SQLite; a commit that succeeds
+/// then runs the hook [`after_next_commit`] armed.
 fn commit(tx: Transaction<'_>) -> Result<(), IndexError> {
     #[cfg(feature = "testkit")]
     if COMMIT_FAULT.with(|armed| armed.replace(false)) {
@@ -427,12 +428,27 @@ fn commit(tx: Transaction<'_>) -> Result<(), IndexError> {
         });
     }
     tx.commit()?;
+    #[cfg(feature = "testkit")]
+    if let Some(hook) = AFTER_COMMIT.with(std::cell::RefCell::take) {
+        hook();
+    }
     Ok(())
 }
 
 #[cfg(feature = "testkit")]
 thread_local! {
     static COMMIT_FAULT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+    static AFTER_COMMIT: std::cell::RefCell<Option<Box<dyn FnOnce()>>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Testkit: run `hook` once, on this thread, after the next applied add or removal commits.
+///
+/// It runs before that command returns, with the caller's index guard still held, so a test can
+/// ask the gate from another thread inside that window.
+#[cfg(feature = "testkit")]
+pub fn after_next_commit(hook: impl FnOnce() + 'static) {
+    AFTER_COMMIT.with(|slot| *slot.borrow_mut() = Some(Box::new(hook)));
 }
 
 /// Testkit: the next exclusion add applied, or removal, on this thread fails between its swap and

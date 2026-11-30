@@ -367,8 +367,8 @@ One row per criterion; the disposition is the weakest of its checks.
 
 | Disposition | Criteria | Checks |
 |---|---|---|
-| automated | 89 | 281 |
-| deferred | 220 | 447 |
+| automated | 91 | 283 |
+| deferred | 218 | 445 |
 | manual | 23 | 27 |
 | unmeasurable | 0 | 0 |
 | external | 0 | 0 |
@@ -694,8 +694,8 @@ One row per criterion; the disposition is the weakest of its checks.
 | P4-56-11 | deferred | one case fold | `AC-P4-56-11` deferred, plan p4-56b — `identity_add::ac_p4_56_11_preview_and_apply_move_the_same_projects_for_a_non_ascii_capital`<br>`AC-P4-56-11-card` deferred, plan p4-56b — `app/src/renderer/firstrun/IdentityCard.test.tsx::AC-P4-56-11` |
 | P4-56-12 | deferred | hidden projects move with the set | `AC-P4-56-12` deferred, plan p4-56b — `identity_add::ac_p4_56_12_a_hidden_project_moves_with_the_set`<br>`AC-P4-56-12-refusals` deferred, plan p4-56b — `identity_add::ac_p4_56_12`<br>`AC-P4-56-12-field` deferred, plan p4-56b — `app/src/renderer/settings/identityAddress.test.ts::AC-P4-56-12` |
 | P4-56-13 | automated | the exclusion gate audit | `AC-P4-56-13` automated, runs now — `exclusion_audit::ac_p4_56_13_the_gate_audit_drives_every_row_against_one_covered_copy` |
-| P4-56-14 | deferred | add during a job | `AC-P4-56-14` deferred, plan p4-56a — `exclusion_interleave::ac_p4_56_14` |
-| P4-56-15 | deferred | mid-walk | `AC-P4-56-15` deferred, plan p4-56a — `exclusion_interleave::ac_p4_56_15` |
+| P4-56-14 | automated | add during a job | `AC-P4-56-14` automated, runs now — `exclusion_interleave::ac_p4_56_14_an_add_during_a_job_or_another_projects_scan_lands_nothing` |
+| P4-56-15 | automated | mid-walk | `AC-P4-56-15` automated, runs now — `exclusion_interleave::ac_p4_56_15_an_add_while_the_walk_is_parked_stops_descent_without_a_restart` |
 | P4-56-16 | deferred | a fully excluded project leaves | `AC-P4-56-16` deferred, plan p4-56a — `exclusion_outcomes::ac_p4_56_16`<br>`AC-P4-56-16-page` deferred, plan p4-56a — `app/src/renderer/project/excludedPage.test.tsx::AC-P4-56-16` |
 | P4-56-17 | deferred | mixed copies | `AC-P4-56-17` deferred, plan p4-56a — `exclusion_outcomes::ac_p4_56_17` |
 | P4-56-18 | automated | removal | `AC-P4-56-18` automated, runs now — `exclusion_remove::ac_p4_56_18_a_removed_exclusion_returns_the_project_and_reads_nothing_until_a_trigger` |

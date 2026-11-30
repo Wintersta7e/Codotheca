@@ -17846,10 +17846,10 @@
       "checks": [
         {
           "id": "AC-P4-56-14",
-          "status": "deferred",
+          "status": "automated",
           "runner": "cargo",
           "owner": "p4-56a",
-          "test": "exclusion_interleave::ac_p4_56_14",
+          "test": "exclusion_interleave::ac_p4_56_14_an_add_during_a_job_or_another_projects_scan_lands_nothing",
           "assert": "Through the real job writers and exclusions.add: a job admitted under the old list and held mid-read writes nothing and chains nothing after the add commits; a job that committed before the add has its rows gone after it; instrumented, no read check admits a covered target between the add's commit and its release. GA19: project B mid content scan, an add covering project A, then B's J7 run to completion closes zero debt_item rows and writes zero debt_day and zero health_delta rows for B."
         }
       ]
@@ -17862,10 +17862,10 @@
       "checks": [
         {
           "id": "AC-P4-56-15",
-          "status": "deferred",
+          "status": "automated",
           "runner": "cargo",
           "owner": "p4-56a",
-          "test": "exclusion_interleave::ac_p4_56_15",
+          "test": "exclusion_interleave::ac_p4_56_15_an_add_while_the_walk_is_parked_stops_descent_without_a_restart",
           "assert": "An entry added during a walk stops descent at the next directory tested; the run is neither cancelled nor restarted."
         }
       ]

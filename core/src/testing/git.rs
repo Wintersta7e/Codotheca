@@ -661,8 +661,8 @@ impl<B: GitBackend> RecordingGitBackend<B> {
     }
 
     /// Run `hook` once, just before the next `op` call reaches the inner backend — the seam a
-    /// test lands a concurrent write through between two of one job's reads. Only `head_tree`
-    /// and `read_blobs` fire one.
+    /// test lands a concurrent write through between two of one job's reads. Only `ref_state`,
+    /// `head_tree` and `read_blobs` fire one.
     pub fn before_next(&self, op: &'static str, hook: impl FnOnce() + Send + 'static) {
         if let Ok(mut hooks) = self.hooks.0.lock() {
             hooks.push((op, Box::new(hook)));
@@ -705,6 +705,7 @@ impl<B: GitBackend> GitBackend for RecordingGitBackend<B> {
 
     fn ref_state(&self, repo: &RepoHandle, ctx: &JobContext<'_>) -> GitResult<RefState> {
         self.record("ref_state", Some(&repo.work_dir));
+        self.fire("ref_state");
         self.inner.ref_state(repo, ctx)
     }
 

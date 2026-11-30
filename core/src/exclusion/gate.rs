@@ -101,9 +101,42 @@ pub struct ExclusionGate {
     /// Moves on every swap, after the pointer is replaced, so a reader that caches a snapshot
     /// re-reads it only when this changed: one relaxed load per directory on the walk.
     epoch: AtomicU64,
-    /// Every check's `(site, admitted)`, in the order made.
+    /// Every check and swap, in the order recorded, each stamped from `sequence`.
     #[cfg(feature = "testkit")]
-    record: Mutex<Vec<(GateSite, bool)>>,
+    record: Mutex<Vec<Stamped>>,
+    /// The next stamp. A check takes its stamp before it reads the list it decides with, and a
+    /// swap after its list and epoch are in place, so a check stamped after a swap decided with
+    /// that swap's list or a newer one.
+    #[cfg(feature = "testkit")]
+    sequence: AtomicU64,
+}
+
+/// One entry of the testkit record: what happened at the gate, in the order its stamp gives.
+#[cfg(feature = "testkit")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Stamped {
+    /// The gate's sequence number at the moment this entry decided or swapped; unique per gate.
+    pub seq: u64,
+    /// What the entry records.
+    pub event: GateEvent,
+}
+
+/// What a [`Stamped`] entry records.
+#[cfg(feature = "testkit")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum GateEvent {
+    /// A check at `site`, which admitted its target or refused it.
+    Check {
+        /// The site that asked.
+        site: GateSite,
+        /// Whether the read or write may go ahead.
+        admitted: bool,
+        /// The folded key of the path asked about: a copy's `path_key`, or the walk's directory.
+        /// `None` for a reader that took the whole list rather than asking about one path.
+        target: Option<Vec<u8>>,
+    },
+    /// A new list was put in force.
+    Swap,
 }
 
 impl Default for ExclusionGate {
@@ -122,6 +155,8 @@ impl ExclusionGate {
             epoch: AtomicU64::new(0),
             #[cfg(feature = "testkit")]
             record: Mutex::new(Vec::new()),
+            #[cfg(feature = "testkit")]
+            sequence: AtomicU64::new(0),
         }
     }
 
@@ -143,13 +178,17 @@ impl ExclusionGate {
     #[must_use]
     pub fn snapshot_at(&self, site: GateSite) -> Arc<ExclusionList> {
         #[cfg(feature = "testkit")]
-        self.record
-            .lock()
-            .unwrap_or_else(PoisonError::into_inner)
-            .push((site, true));
+        {
+            let seq = self.stamp();
+            let list = self.snapshot();
+            self.note(seq, site, None, false);
+            list
+        }
         #[cfg(not(feature = "testkit"))]
-        let _ = site;
-        self.snapshot()
+        {
+            let _ = site;
+            self.snapshot()
+        }
     }
 
     /// Put `next` in force and answer the list it replaced, which a failed commit swaps back.
@@ -160,6 +199,14 @@ impl ExclusionGate {
             next,
         );
         self.epoch.fetch_add(1, Ordering::AcqRel);
+        #[cfg(feature = "testkit")]
+        {
+            let seq = self.stamp();
+            self.push(Stamped {
+                seq,
+                event: GateEvent::Swap,
+            });
+        }
         old
     }
 
@@ -168,7 +215,7 @@ impl ExclusionGate {
     /// # Errors
     /// `Covered` when the list in force covers `target`; the read must not start.
     pub fn check_read(&self, site: GateSite, target: &LocationKey) -> Result<(), Covered> {
-        self.decide(site, |list| list.covers_location(target))
+        self.decide(site, target, |list| list.covers_location(target))
     }
 
     /// Asked before reading `target`, a repository nested inside a copy already admitted: only
@@ -177,7 +224,7 @@ impl ExclusionGate {
     /// # Errors
     /// `Covered` when a user entry in force covers `target`; the read must not start.
     pub fn check_nested_read(&self, site: GateSite, target: &LocationKey) -> Result<(), Covered> {
-        self.decide(site, |list| list.user_covers_location(target))
+        self.decide(site, target, |list| list.user_covers_location(target))
     }
 
     /// Asked inside the writer's transaction, before its first write of a fact read from
@@ -192,7 +239,7 @@ impl ExclusionGate {
         _tx: &Transaction<'_>,
         target: &LocationKey,
     ) -> Result<(), Covered> {
-        self.decide(site, |list| list.covers_location(target))
+        self.decide(site, target, |list| list.covers_location(target))
     }
 
     /// A list held across many checks, which follows this gate's swaps: the walk's, which asks
@@ -212,30 +259,74 @@ impl ExclusionGate {
     fn decide(
         &self,
         site: GateSite,
+        target: &LocationKey,
         covers: impl FnOnce(&ExclusionList) -> bool,
     ) -> Result<(), Covered> {
+        #[cfg(feature = "testkit")]
+        let seq = self.stamp();
         let covered = covers(&self.snapshot());
         #[cfg(feature = "testkit")]
-        self.note(site, covered);
+        self.note(seq, site, Some(target.path_key.clone()), covered);
+        #[cfg(not(feature = "testkit"))]
+        let _ = target;
         verdict(site, covered)
     }
 
+    /// The next sequence number. Acquire-release, so a check stamped after a swap's stamp sees
+    /// the swap's epoch and list.
     #[cfg(feature = "testkit")]
-    fn note(&self, site: GateSite, covered: bool) {
+    fn stamp(&self) -> u64 {
+        self.sequence.fetch_add(1, Ordering::AcqRel)
+    }
+
+    #[cfg(feature = "testkit")]
+    fn note(&self, seq: u64, site: GateSite, target: Option<Vec<u8>>, covered: bool) {
+        self.push(Stamped {
+            seq,
+            event: GateEvent::Check {
+                site,
+                admitted: !covered,
+                target,
+            },
+        });
+    }
+
+    #[cfg(feature = "testkit")]
+    fn push(&self, entry: Stamped) {
         self.record
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .push((site, !covered));
+            .push(entry);
     }
 
-    /// Every check made so far as `(site, admitted)`, which §56.5's audit reads.
+    /// Every check made so far as `(site, admitted)`, in the order recorded, which §56.5's audit
+    /// reads.
     #[cfg(feature = "testkit")]
     #[must_use]
     pub fn checks(&self) -> Vec<(GateSite, bool)> {
         self.record
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .clone()
+            .iter()
+            .filter_map(|entry| match entry.event {
+                GateEvent::Check { site, admitted, .. } => Some((site, admitted)),
+                GateEvent::Swap => None,
+            })
+            .collect()
+    }
+
+    /// Every check and swap so far, ordered by stamp: the order in which each check read the
+    /// list it decided with relative to each swap, whatever thread made it.
+    #[cfg(feature = "testkit")]
+    #[must_use]
+    pub fn stamped(&self) -> Vec<Stamped> {
+        let mut entries = self
+            .record
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone();
+        entries.sort_by_key(|entry| entry.seq);
+        entries
     }
 }
 
@@ -326,10 +417,17 @@ impl HeldList<'_> {
     /// # Errors
     /// `Covered` at [`GateSite::WalkDir`] when the list in force covers `dir`; it is not entered.
     pub fn check_dir(&mut self, dir: &Path, platform: PathPlatform) -> Result<(), Covered> {
+        #[cfg(feature = "testkit")]
+        let seq = self.gate.stamp();
         let list = self.current();
         let covered = list.names().skips(dir) || list.covers_path(dir, "", platform);
         #[cfg(feature = "testkit")]
-        self.gate.note(GateSite::WalkDir, covered);
+        self.gate.note(
+            seq,
+            GateSite::WalkDir,
+            Some(crate::paths::path_key(dir, platform)),
+            covered,
+        );
         verdict(GateSite::WalkDir, covered)
     }
 }
