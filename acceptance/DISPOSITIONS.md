@@ -367,8 +367,8 @@ One row per criterion; the disposition is the weakest of its checks.
 
 | Disposition | Criteria | Checks |
 |---|---|---|
-| automated | 98 | 306 |
-| deferred | 211 | 423 |
+| automated | 101 | 309 |
+| deferred | 208 | 420 |
 | manual | 23 | 27 |
 | unmeasurable | 0 | 0 |
 | external | 0 | 0 |
@@ -642,11 +642,11 @@ One row per criterion; the disposition is the weakest of its checks.
 | P4-50-8 | automated | the recovery spec closes after the hand-off | `AC-P4-50-8` automated, runs now — `AC-P4-48-12 AC-P4-50-8 the corrupt-index chain restores every registered section end to end` |
 | P4-53-1 | automated | one ladder | `AC-P4-53-1` automated, runs now — `condition_projection::ac_p4_53_1_one_ladder_in_core_src`<br>`AC-P4-53-1-table` automated, runs now — `derive::condition::tests::ac_p4_53_1_projection_is_the_ladder_at_days_plus_horizon` |
 | P4-53-2 | automated | the six NULL conditions, through projects.get | `AC-P4-53-2` automated, runs now — `condition_projection::ac_p4_53_2_none_holds`<br>`AC-P4-53-2-band-null` automated, runs now — `condition_projection::ac_p4_53_2_band_null`<br>`AC-P4-53-2-band-offline` automated, runs now — `condition_projection::ac_p4_53_2_band_offline`<br>`AC-P4-53-2-band-empty` automated, runs now — `condition_projection::ac_p4_53_2_band_empty`<br>`AC-P4-53-2-clock-null` automated, runs now — `condition_projection::ac_p4_53_2_clock_null`<br>`AC-P4-53-2-reference` automated, runs now — `condition_projection::ac_p4_53_2_reference`<br>`AC-P4-53-2-archived` automated, runs now — `condition_projection::ac_p4_53_2_archived`<br>`AC-P4-53-2-lifecycle-done` automated, runs now — `condition_projection::ac_p4_53_2_lifecycle_done`<br>`AC-P4-53-2-session-open` automated, runs now — `condition_projection::ac_p4_53_2_session_open`<br>`AC-P4-53-2-fully-excluded` automated, runs now — `condition_projection::ac_p4_53_2_fully_excluded`<br>`AC-P4-53-2-partially-excluded` automated, runs now — `condition_projection::ac_p4_53_2_partially_excluded` |
-| P4-53-3 | deferred | never warmer than NOW | `AC-P4-53-3` automated, runs now — `derive::condition::tests::ac_p4_53_3_never_warmer_than_now`<br>`AC-P4-53-3-ghost` deferred, plan p4-53 — `ConditionTrack.test.tsx::ac_p4_53_3` |
-| P4-53-4 | deferred | the ghost label is the wire's | `AC-P4-53-4` deferred, plan p4-53 — `ProjectPage.test.tsx::ac_p4_53_4 the ghost label is the wire's horizon` |
+| P4-53-3 | automated | never warmer than NOW | `AC-P4-53-3` automated, runs now — `derive::condition::tests::ac_p4_53_3_never_warmer_than_now`<br>`AC-P4-53-3-ghost` automated, runs now — `the condition track ac_p4_53_3 draws no ghost for a projection warmer than NOW or equal to it` |
+| P4-53-4 | automated | the ghost label is the wire's | `AC-P4-53-4` automated, runs now — `ac_p4_53_4 the ghost label is the wire's horizon` |
 | P4-53-5 | automated | the empty dial is gone | `AC-P4-53-5` automated, runs now — `the CONDITION panel ac_p4_53_5 draws no panel for a NULL band, with and without isReference`<br>`AC-P4-53-5-excluded` automated, runs now — `ac_p4_53_5 a fully excluded project's page draws no CONDITION panel` |
 | P4-53-6 | automated | the dial's states | `AC-P4-53-6` automated, runs now — `the CONDITION panel ac_p4_53_6 lights each ring its own rung, and none off the ladder or under an override`<br>`AC-P4-53-6-legend` automated, runs now — `the CONDITION panel ac_p4_53_6 shows the band word in the centre and each drawn clock in the legend by age`<br>`AC-P4-53-6-dots` automated, runs now — `[p3] the open page draws three condition dots ac_p4_53_6 counts the heros band-1 dot, the identity lines and the condition lines` |
-| P4-53-7 | deferred | the track's states | `AC-P4-53-7` deferred, plan p4-53 — `ConditionTrack.test.tsx::ac_p4_53_7` |
+| P4-53-7 | automated | the track's states | `AC-P4-53-7` automated, runs now — `the condition track ac_p4_53_7 draws each row of the track table and never a sentence` |
 | P4-53-8 | deferred | the bar is litCounts | `AC-P4-53-8` deferred, plan p4-53 — `DamageBar.test.tsx::ac_p4_53_8` |
 | P4-53-9 | deferred | NO DAMAGE only under the shared predicate | `AC-P4-53-9` deferred, plan p4-53 — `DamageBar.test.tsx::ac_p4_53_9`<br>`AC-P4-53-9-openline` deferred, plan p4-53 — `checkForms.test.ts::ac_p4_53_9 openLine reads nothing open exactly when nothingOpen does` |
 | P4-53-10 | deferred | scope gates reach the new files | `AC-P4-53-10` deferred, plan p4-53 — `app/test/healthScope.test.ts::AC-P4-53-10 the word ban reads DamageBar.tsx`<br>`AC-P4-53-10-imports` deferred, plan p4-53 — `app/test/healthScope.test.ts::AC-P4-53-10 project/condition imports no HealthState, HealthSummary or HealthReading` |

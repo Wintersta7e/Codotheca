@@ -1,7 +1,8 @@
 /**
  * §33.7's `CONDITION` panel, rebuilt by §53.3: a 176px dial of two rings, each with its needle;
  * in its centre the 6px dot, the visible band word and the divergence line; under it a legend of
- * one row per drawn ring, its label and its clock's age.
+ * one row per drawn ring, its label and its clock's age. Beside the dial, §53.4's condition track
+ * (`ConditionTrack`).
  *
  * | Ring and needle | Value | Fill |
  * |---|---|---|
@@ -26,12 +27,13 @@
  * would hide it.
  */
 import type { CSSProperties, ReactElement } from 'react';
-import type { ConditionSignal } from '../../../generated/protocol';
+import type { ConditionProjection, ConditionSignal } from '../../../generated/protocol';
 import { conditionDotName } from '../../a11y/names';
 import { DOT_SIZE_PX, conditionDot, type ConditionDot } from '../../derive/condition';
 import { formatAge } from '../../derive/observation';
 import { CONDITION_COPY } from './copy';
-import { LADDER_POSITION, divergence, needleAngle, sectorFromDeg } from './dial';
+import { ConditionTrack } from './ConditionTrack';
+import { LADDER_POSITION, RUNGS, divergence, needleAngle, sectorFromDeg } from './dial';
 
 export interface ConditionPanelProps {
   /**
@@ -49,6 +51,8 @@ export interface ConditionPanelProps {
   readonly lastCommitAt: number | null;
   /** The read instant, in seconds, the legend's ages are measured from. */
   readonly now: number;
+  /** `ProjectDetail.conditionProjection`: the track's ghost, or `null` for none (§53.4). */
+  readonly projection: ConditionProjection | null;
 }
 
 function needleStyle(signal: ConditionSignal, dot: ConditionDot): CSSProperties {
@@ -61,11 +65,6 @@ function needleStyle(signal: ConditionSignal, dot: ConditionDot): CSSProperties 
     '--cdt-needle-ring': dot.ring ?? 'none',
   } as CSSProperties;
 }
-
-/** The five rungs in `LADDER_POSITION`'s order — the one owner of rung order. */
-const RUNGS: readonly ConditionSignal[] = (Object.keys(LADDER_POSITION) as ConditionSignal[])
-  .filter((signal) => LADDER_POSITION[signal] !== null)
-  .sort((a, b) => (LADDER_POSITION[a] ?? 0) - (LADDER_POSITION[b] ?? 0));
 
 interface RingProps {
   readonly which: 'signal' | 'material';
@@ -144,51 +143,61 @@ export function ConditionPanel(props: ConditionPanelProps): ReactElement | null 
   return (
     <section className="cp-condition" data-testid="cp-condition" aria-label="Condition">
       <h3 className="cp-condition-title">CONDITION</h3>
-      <div className="cp-condition-rose">
-        <span className="cp-condition-dial" aria-hidden="true">
-          <Ring which="signal" value={signal} dot={outer} overridden={overridden} />
-          {props.material === null ? null : (
-            <Ring which="material" value={props.material} dot={inner} overridden={overridden} />
-          )}
-          {outer === null ? null : (
-            <span className="cp-needle" data-needle="signal" style={needleStyle(signal, outer)} />
-          )}
-          {props.material === null || inner === null ? null : (
-            <span
-              className="cp-needle"
-              data-needle="material"
-              style={needleStyle(props.material, inner)}
-            />
-          )}
-        </span>
-        <p className="cp-condition-line">
-          <span
-            className="cp-condition-dot"
-            data-dot-surface="conditionLine"
-            aria-hidden="true"
-            style={
-              {
-                width: `${String(size)}px`,
-                height: `${String(size)}px`,
-                '--cdt-dot-fill': outer?.fill ?? 'transparent',
-                '--cdt-dot-ring': outer?.ring ?? 'none',
-              } as CSSProperties
-            }
-          />
-          {/* §53.3: the slug is shown, uppercased by the stylesheet alone, and hidden from
-            assistive technology so the word is exposed once. */}
-          <span className="cp-condition-word" aria-hidden="true">
-            {signal}
+      <div className="cp-condition-body">
+        <div className="cp-condition-rose">
+          <span className="cp-condition-dial" aria-hidden="true">
+            <Ring which="signal" value={signal} dot={outer} overridden={overridden} />
+            {props.material === null ? null : (
+              <Ring which="material" value={props.material} dot={inner} overridden={overridden} />
+            )}
+            {outer === null ? null : (
+              <span className="cp-needle" data-needle="signal" style={needleStyle(signal, outer)} />
+            )}
+            {props.material === null || inner === null ? null : (
+              <span
+                className="cp-needle"
+                data-needle="material"
+                style={needleStyle(props.material, inner)}
+              />
+            )}
           </span>
-          {/* §11.7: the mark is decoration; the name is the accessible half, and it is
-            `conditionDotName`'s — a second spelling here would be a second vocabulary. */}
-          <span className="cdt-visually-hidden">{conditionDotName(signal)}</span>
-          {reading === null ? null : (
-            <span className="cp-condition-divergence" data-testid="cp-condition-divergence">
-              {reading}
+          <p className="cp-condition-line">
+            <span
+              className="cp-condition-dot"
+              data-dot-surface="conditionLine"
+              aria-hidden="true"
+              style={
+                {
+                  width: `${String(size)}px`,
+                  height: `${String(size)}px`,
+                  '--cdt-dot-fill': outer?.fill ?? 'transparent',
+                  '--cdt-dot-ring': outer?.ring ?? 'none',
+                } as CSSProperties
+              }
+            />
+            {/* §53.3: the slug is shown, uppercased by the stylesheet alone, and hidden from
+            assistive technology so the word is exposed once. */}
+            <span className="cp-condition-word" aria-hidden="true">
+              {signal}
             </span>
-          )}
-        </p>
+            {/* §11.7: the mark is decoration; the name is the accessible half, and it is
+            `conditionDotName`'s — a second spelling here would be a second vocabulary. */}
+            <span className="cdt-visually-hidden">{conditionDotName(signal)}</span>
+            {reading === null ? null : (
+              <span className="cp-condition-divergence" data-testid="cp-condition-divergence">
+                {reading}
+              </span>
+            )}
+          </p>
+        </div>
+        {/* §53.4: beside the dial. It draws only for a ladder band, which always carries a clock,
+        so the legend's SIGNAL row ages what the ghost was computed against. */}
+        <ConditionTrack
+          signal={signal}
+          isReference={props.isReference}
+          isArchived={props.isArchived}
+          projection={props.projection}
+        />
       </div>
       <ul className="cp-condition-legend">
         <LegendRow which="signal" value={signal} clock={props.lastInteractionAt} now={props.now} />

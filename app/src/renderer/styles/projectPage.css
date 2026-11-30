@@ -1425,6 +1425,67 @@
   color: var(--text-3);
 }
 
+/* §53.4: the dial and the condition track side by side; the legend runs under both. */
+.cp-condition-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+/* The track: five rungs, warmest on top, NOW on the stored rung and the ghost on the projected
+   one. Static (GA12) — no animation and no transition. */
+.cp-track {
+  min-width: 140px;
+}
+
+.cp-track-title {
+  margin: 0 0 8px;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  color: var(--text-3);
+}
+
+.cp-track-rungs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-left: 1px solid var(--line-3);
+}
+
+.cp-track-rung {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+  padding: 0 0 0 10px;
+  border-bottom: 1px solid var(--line-2);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+}
+
+.cp-track-word {
+  text-transform: uppercase;
+}
+
+/* Each mark sits on its rung as a whole — never at a fraction of it. */
+.cp-track-mark {
+  padding: 1px 5px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  border: 1px solid var(--line-5);
+}
+
+.cp-track-mark[data-mark='now'] {
+  color: var(--text-1);
+}
+
+.cp-track-mark[data-mark='ghost'] {
+  color: var(--text-3);
+  border-style: dashed;
+}
+
 /* --- [p3] §30.7 the HEALTH tab ---------------------------------------------------------- *
  *
  * The reading, the checks it was read over, the debt items by layer and the ten-row checklist,

@@ -31,6 +31,16 @@ export const LADDER_POSITION: Readonly<Record<ConditionSignal, number | null>> =
 });
 
 /**
+ * The five rungs in `LADDER_POSITION`'s order, warmest first — the dial's sectors and the track's
+ * rungs both walk this, so neither can draw the ladder in an order of its own.
+ */
+export const RUNGS: readonly ConditionSignal[] = Object.freeze(
+  (Object.keys(LADDER_POSITION) as ConditionSignal[])
+    .filter((signal) => LADDER_POSITION[signal] !== null)
+    .sort((a, b) => (LADDER_POSITION[a] ?? 0) - (LADDER_POSITION[b] ?? 0)),
+);
+
+/**
  * The prototype's dial is a **full circle**, so the five rungs take the centres of five equal
  * sectors: `index × 72 + 36`.
  */

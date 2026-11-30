@@ -410,8 +410,8 @@ export function ProjectPageView({
                       every project has whether or not a health reading exists, so mounting them
                       behind that predicate would hide a computed fact. §53.3: the panel is
                       handed the two condition values, the row's two clocks and the read instant
-                      their ages are measured from; it still reads neither the reading nor any
-                      exclusion. */}
+                      their ages are measured from, and the core's projection; it still reads
+                      neither the reading nor any exclusion. */}
                   <ConditionPanel
                     signal={detail.row.conditionSignal}
                     material={detail.conditionMaterial}
@@ -420,6 +420,7 @@ export function ProjectPageView({
                     lastInteractionAt={detail.row.lastInteractionAt}
                     lastCommitAt={detail.row.lastCommitAt}
                     now={deps.now()}
+                    projection={detail.conditionProjection}
                   />
                   <BackupStateBlock state={detail.backup} location={primary} now={deps.now()} />
                   <LocationsPanel

@@ -508,6 +508,29 @@ describe('[p3] the open page draws three condition dots', () => {
   });
 });
 
+it("ac_p4_53_4 the ghost label is the wire's horizon", async () => {
+  // §53.4: the label reads `projection.horizonDays`. 45 is not the core's horizon, so a label
+  // written from a literal would show 90 here.
+  mount(
+    detailFixture({
+      row: rowFixture({ conditionSignal: 'dormant' }),
+      conditionProjection: { horizonDays: 45, signal: 'neglected' },
+    }),
+  );
+  const strip = await screen.findByTestId('cp-track');
+  const ghost = strip.querySelectorAll<HTMLElement>('.cp-track-mark[data-mark="ghost"]');
+  expect(ghost.length).toBe(1);
+  expect(ghost[0]?.closest('.cp-track-rung')?.getAttribute('data-rung')).toBe('neglected');
+  expect(ghost[0]?.textContent).toContain('45');
+  expect(ghost[0]?.getAttribute('aria-label')).toContain('45');
+  const names = [...strip.querySelectorAll('[aria-label]')].map((e) =>
+    e.getAttribute('aria-label'),
+  );
+  expect(names.length).toBe(1);
+  expect(strip.textContent).not.toContain('90');
+  for (const name of names) expect(name).not.toContain('90');
+});
+
 it("ac_p4_53_5 a fully excluded project's page draws no CONDITION panel", async () => {
   // GA20: excluding every copy leaves the project with no band, and no band draws no panel.
   mount(detailFixture({ row: rowFixture({ conditionSignal: null, isExcluded: true }) }));

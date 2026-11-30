@@ -1,6 +1,6 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { ConditionSignal } from '../../../generated/protocol';
+import type { ConditionProjection, ConditionSignal } from '../../../generated/protocol';
 import { conditionDot, DOT_SIZE_PX } from '../../derive/condition';
 import { formatAge } from '../../derive/observation';
 import { ConditionPanel } from './ConditionPanel';
@@ -31,6 +31,7 @@ function draw(
     isArchived?: boolean;
     lastInteractionAt?: number | null;
     lastCommitAt?: number | null;
+    projection?: ConditionProjection | null;
   } = {},
 ): HTMLElement {
   const { container } = render(
@@ -44,6 +45,7 @@ function draw(
       }
       lastCommitAt={over.lastCommitAt === undefined ? NOW - 40 * DAY : over.lastCommitAt}
       now={NOW}
+      projection={over.projection ?? null}
     />,
   );
   return container;
@@ -247,7 +249,10 @@ describe('the CONDITION panel', () => {
       expect(word?.getAttribute('aria-hidden')).toBe('true');
       const hidden = container.querySelector('.cdt-visually-hidden');
       expect(hidden?.textContent).toBe(`Condition: ${signal}`);
-      expect(announced(container, signal)).toEqual([hidden]);
+      // In the dial. The track beside it labels every rung with its slug, which it must announce.
+      const rose = container.querySelector<HTMLElement>('.cp-condition-rose');
+      expect(rose).not.toBeNull();
+      expect(announced(rose ?? container, signal)).toEqual([hidden]);
       cleanup();
     }
 

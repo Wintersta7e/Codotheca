@@ -16719,10 +16719,10 @@
         },
         {
           "id": "AC-P4-53-3-ghost",
-          "status": "deferred",
+          "status": "automated",
           "runner": "vitest",
           "owner": "p4-53",
-          "test": "ConditionTrack.test.tsx::ac_p4_53_3",
+          "test": "the condition track ac_p4_53_3 draws no ghost for a projection warmer than NOW or equal to it",
           "assert": "A track handed a projection warmer than NOW, and one equal to it, draws no ghost."
         }
       ]
@@ -16735,10 +16735,10 @@
       "checks": [
         {
           "id": "AC-P4-53-4",
-          "status": "deferred",
+          "status": "automated",
           "runner": "vitest",
           "owner": "p4-53",
-          "test": "ProjectPage.test.tsx::ac_p4_53_4 the ghost label is the wire's horizon",
+          "test": "ac_p4_53_4 the ghost label is the wire's horizon",
           "assert": "ProjectPage mounted with a projects.get answer carrying {horizonDays: 45, signal: neglected} over a dormant row renders a ghost on the neglected rung whose label shows 45, and no 90 anywhere in the track."
         }
       ]
@@ -16787,7 +16787,7 @@
           "runner": "vitest",
           "owner": "p4-53",
           "test": "the CONDITION panel ac_p4_53_6 shows the band word in the centre and each drawn clock in the legend by age",
-          "assert": "The visible centre word equals the slug for each ladder value and is aria-hidden, so the visually hidden 'Condition: <slug>' is the only announced carrier of it; material NULL gives one legend row; both clocks give two rows, SIGNAL then MATERIAL, whose ages equal formatAge(now - clock); a NULL clock's row holds its ring's band word and matches no /\\b0\\s*d\\b/."
+          "assert": "The visible centre word equals the slug for each ladder value and is aria-hidden, so the visually hidden 'Condition: <slug>' is the only announced carrier of it in the dial (the track beside it labels its rungs); material NULL gives one legend row; both clocks give two rows, SIGNAL then MATERIAL, whose ages equal formatAge(now - clock); a NULL clock's row holds its ring's band word and matches no /\\b0\\s*d\\b/."
         },
         {
           "id": "AC-P4-53-6-dots",
@@ -16808,11 +16808,11 @@
       "checks": [
         {
           "id": "AC-P4-53-7",
-          "status": "deferred",
+          "status": "automated",
           "runner": "vitest",
           "owner": "p4-53",
-          "test": "ConditionTrack.test.tsx::ac_p4_53_7",
-          "assert": "One fixture per track row: no track element for offline, empty, isReference or isArchived; NOW on the stored rung; a ghost only when strictly colder and never for abandoned; no sentence element in any state; the title matches no /decay/i and no rendered string matches /warm|cooling/i."
+          "test": "the condition track ac_p4_53_7 draws each row of the track table and never a sentence",
+          "assert": "One fixture per track row: no track element for offline, empty, isReference or isArchived; NOW on the stored rung; a ghost only when strictly colder and never for abandoned; no sentence element in any state; the title matches no /decay/i and no rendered string matches /warm|cooling/i; wherever the panel draws the track, its SIGNAL legend row carries an age."
         }
       ]
     },
