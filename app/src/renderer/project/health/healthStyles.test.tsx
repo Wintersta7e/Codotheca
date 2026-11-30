@@ -212,3 +212,28 @@ describe('§30.7 the HEALTH tab wears the design, not the browser default', () =
     expect(action.fontFamily).toContain('--font-mono');
   });
 });
+
+describe('§53.1 the damage bar mounts with the reading head', () => {
+  it('sits inside the head of the tab, not beside the debt list, in the layer swatch colours', async () => {
+    const panel = await healthTab();
+    const bar = one(panel, '[data-testid="cp-damage"]');
+    expect(one(panel, '[data-testid="cp-health"]').contains(bar)).toBe(true);
+    expect(bar.parentElement).toBe(one(panel, '.cp-health-head'));
+    expect(one(panel, '[data-testid="cp-health-debt"]').contains(bar)).toBe(false);
+
+    const seg = one(bar, '.cp-damage-seg');
+    expect(seg.getAttribute('data-layer')).toBe(LICENSE.layer);
+    // jsdom matches no rule whose selector list holds a pseudo-element, and the segments share
+    // the swatches' rules, so the colour is read from the parsed sheet rather than resolved.
+    const rules = [...(style.sheet?.cssRules ?? [])].filter(
+      (rule): rule is CSSStyleRule =>
+        rule instanceof CSSStyleRule &&
+        rule.selectorText.split(',').some((part) => seg.matches(part.trim())),
+    );
+    const colours = rules.map((rule) => rule.style.backgroundColor).filter((c) => c !== '');
+    expect(colours.length).toBe(1);
+    expect(colours[0]).toContain('--dust');
+    expect(getComputedStyle(seg).minWidth).not.toBe('');
+    expect(getComputedStyle(one(bar, '.cp-damage-legend')).color).toContain('--text-3');
+  });
+});

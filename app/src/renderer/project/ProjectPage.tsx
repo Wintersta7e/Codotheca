@@ -448,6 +448,7 @@ export function ProjectPageView({
               {shownTab === 'health' && settings !== null ? (
                 <HealthTab
                   reading={detail.health}
+                  debt={detail.debt}
                   settings={settings}
                   now={deps.now()}
                   onGrantSourceReading={() => {

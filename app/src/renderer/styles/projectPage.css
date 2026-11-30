@@ -1490,8 +1490,9 @@
  *
  * The reading, the checks it was read over, the debt items by layer and the ten-row checklist,
  * in the design's own list idiom: a section head with a trailing rule, then rows parted by a
- * hairline, with no list markers. The design's Decay Track and damage bar are not built — the
- * spec did not adopt them — and nothing here moves: no transition, no animation.
+ * hairline, with no list markers. The damage bar sits under the reading's head (§53.5); the
+ * condition track lives on OVERVIEW and is not named decay. Nothing here moves: no transition,
+ * no animation.
  */
 
 /* Section heads: `ACTIVITY`'s title, with the design's rule running to the right edge. */
@@ -1553,6 +1554,44 @@
   font-size: 8.5px;
   letter-spacing: 0.12em;
   color: var(--text-3);
+}
+
+/* §53.5 the damage bar: one segment per lit layer, its share its count, a legend naming each
+   count and no total. A count of one keeps a visible width; the colours are the layer swatches'. */
+.cp-damage {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}
+.cp-damage-title,
+.cp-damage-absent,
+.cp-damage-legend {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  color: var(--text-3);
+}
+.cp-damage-bar {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+}
+.cp-damage-seg {
+  flex-basis: 0;
+  min-width: 6px;
+}
+.cp-damage-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  padding: 0;
+  list-style-type: none;
+}
+.cp-damage-legend-entry {
+  display: flex;
+  gap: 6px;
 }
 
 /* One check per row: its name, the outcome's form, and what the outcome means. */
@@ -1669,19 +1708,24 @@
   height: 8px;
   background-color: var(--line-5);
 }
-.cp-health-debt-layer[data-layer='dust'] .cp-health-debt-layer-name::before {
+.cp-health-debt-layer[data-layer='dust'] .cp-health-debt-layer-name::before,
+.cp-damage-seg[data-layer='dust'] {
   background-color: var(--dust);
 }
-.cp-health-debt-layer[data-layer='cobwebs'] .cp-health-debt-layer-name::before {
+.cp-health-debt-layer[data-layer='cobwebs'] .cp-health-debt-layer-name::before,
+.cp-damage-seg[data-layer='cobwebs'] {
   background-color: var(--silver);
 }
-.cp-health-debt-layer[data-layer='rust'] .cp-health-debt-layer-name::before {
+.cp-health-debt-layer[data-layer='rust'] .cp-health-debt-layer-name::before,
+.cp-damage-seg[data-layer='rust'] {
   background-color: var(--rust);
 }
-.cp-health-debt-layer[data-layer='cracks'] .cp-health-debt-layer-name::before {
+.cp-health-debt-layer[data-layer='cracks'] .cp-health-debt-layer-name::before,
+.cp-damage-seg[data-layer='cracks'] {
   background-color: var(--fail);
 }
-.cp-health-debt-layer[data-layer='overgrowth'] .cp-health-debt-layer-name::before {
+.cp-health-debt-layer[data-layer='overgrowth'] .cp-health-debt-layer-name::before,
+.cp-damage-seg[data-layer='overgrowth'] {
   background-color: var(--growth);
 }
 .cp-health-debt-item {

@@ -11,7 +11,7 @@
  */
 import type { ReactElement } from 'react';
 
-import type { HealthReading, Settings } from '../../../generated/protocol';
+import type { DebtItem, HealthReading, Settings } from '../../../generated/protocol';
 import { WORKTREE_STALE_AFTER_SECS } from '../../derive/observation';
 import {
   basisLine,
@@ -21,6 +21,7 @@ import {
   offCause,
   openLine,
 } from './checkForms';
+import { DamageBar } from './DamageBar';
 import { GrantAsk } from './GrantAsk';
 import { checkLabel } from './labels';
 import { PartSeparator } from './PartSeparator';
@@ -30,6 +31,8 @@ export const HEALTH_TITLE = 'HEALTH';
 
 export interface HealthTabProps {
   readonly reading: HealthReading;
+  /** The project's open and unverified items, which the damage bar draws by layer (§53.5). */
+  readonly debt: readonly DebtItem[];
   readonly settings: Settings;
   readonly now: number;
   /** Applies `SettingsPatch.contentScanEnabled = true` through the existing `settings.set`. */
@@ -54,6 +57,7 @@ function ageLine(observedAt: number, now: number, frozen: boolean): string | nul
 
 export function HealthTab({
   reading,
+  debt,
   settings,
   now,
   onGrantSourceReading,
@@ -82,6 +86,7 @@ export function HealthTab({
             {age}
           </p>
         )}
+        <DamageBar debt={debt} scoredOpen={reading.scoredOpen} basis={basis} />
       </header>
       <ul className="cp-health-checks">
         {reading.checks.map((check) => {

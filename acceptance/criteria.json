@@ -16824,10 +16824,10 @@
       "checks": [
         {
           "id": "AC-P4-53-8",
-          "status": "deferred",
+          "status": "automated",
           "runner": "vitest",
           "owner": "p4-53",
-          "test": "DamageBar.test.tsx::ac_p4_53_8",
+          "test": "§53.5 the damage bar is litCounts ac_p4_53_8 draws one segment per lit layer in layer order, sized by its count, and no total",
           "assert": "Over open scored, open shown_only and unverified items across three layers, chosen so the sum differs from every per-layer count and from scoredOpen: segments equal litCounts in DECAY_LAYER_ORDER, each flex-grow equals its count, the shown_only note appears on exactly the layers holding one, and the sum appears in no text node, title or accessible name in the bar."
         }
       ]
@@ -16840,10 +16840,10 @@
       "checks": [
         {
           "id": "AC-P4-53-9",
-          "status": "deferred",
+          "status": "automated",
           "runner": "vitest",
           "owner": "p4-53",
-          "test": "DamageBar.test.tsx::ac_p4_53_9",
+          "test": "§53.5 NO DAMAGE only under the shared gate ac_p4_53_9 draws the block exactly when nothing is lit, nothing is unverified and nothingOpen holds",
           "assert": "Table-driven over (scoredOpen, basis, debt): the NO DAMAGE block renders iff litCounts is empty, no item is unverified and nothingOpen is true; for ran = 0, unknown > 0, a lone unverified item and a NULL basis neither the block nor any bar element exists."
         },
         {

@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 afterEach(cleanup);
 
-import type { DebtSource, HealthReading, Settings } from '../../../generated/protocol';
+import type { DebtItem, DebtSource, HealthReading, Settings } from '../../../generated/protocol';
 import { GRANT_ASK_ACTION } from './GrantAsk';
 import { HealthTab } from './HealthTab';
 import { SOURCE_LABELS } from './labels';
@@ -58,12 +58,17 @@ function reading(over: Partial<HealthReading> = {}): HealthReading {
   };
 }
 
-function draw(r: HealthReading, s: Settings = settings(), onGrant = vi.fn()): HTMLElement {
+function draw(
+  r: HealthReading,
+  s: Settings = settings(),
+  onGrant = vi.fn(),
+  debt: readonly DebtItem[] = [],
+): HTMLElement {
   // Each draw replaces the last: two mounted copies would make every `getByTestId` ambiguous,
   // and a query that resolved the wrong one would assert about a tab the test is not describing.
   cleanup();
   const { container } = render(
-    <HealthTab reading={r} settings={s} now={NOW} onGrantSourceReading={onGrant} />,
+    <HealthTab reading={r} debt={debt} settings={s} now={NOW} onGrantSourceReading={onGrant} />,
   );
   const root = container.querySelector('[data-testid="cp-health"]');
   if (root === null) throw new Error('the tab rendered no root');

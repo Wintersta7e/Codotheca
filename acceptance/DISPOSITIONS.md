@@ -367,8 +367,8 @@ One row per criterion; the disposition is the weakest of its checks.
 
 | Disposition | Criteria | Checks |
 |---|---|---|
-| automated | 101 | 310 |
-| deferred | 208 | 419 |
+| automated | 103 | 312 |
+| deferred | 206 | 417 |
 | manual | 23 | 27 |
 | unmeasurable | 0 | 0 |
 | external | 0 | 0 |
@@ -647,8 +647,8 @@ One row per criterion; the disposition is the weakest of its checks.
 | P4-53-5 | automated | the empty dial is gone | `AC-P4-53-5` automated, runs now — `the CONDITION panel ac_p4_53_5 draws no panel for a NULL band, with and without isReference`<br>`AC-P4-53-5-excluded` automated, runs now — `ac_p4_53_5 a fully excluded project's page draws no CONDITION panel` |
 | P4-53-6 | automated | the dial's states | `AC-P4-53-6` automated, runs now — `the CONDITION panel ac_p4_53_6 lights each ring its own rung, and none off the ladder or under an override`<br>`AC-P4-53-6-legend` automated, runs now — `the CONDITION panel ac_p4_53_6 shows the band word in the centre and each drawn clock in the legend by age`<br>`AC-P4-53-6-dots` automated, runs now — `[p3] the open page draws three condition dots ac_p4_53_6 counts the heros band-1 dot, the identity lines and the condition lines` |
 | P4-53-7 | automated | the track's states | `AC-P4-53-7` automated, runs now — `the condition track ac_p4_53_7 draws each row of the track table and never a sentence` |
-| P4-53-8 | deferred | the bar is litCounts | `AC-P4-53-8` deferred, plan p4-53 — `DamageBar.test.tsx::ac_p4_53_8` |
-| P4-53-9 | deferred | NO DAMAGE only under the shared predicate | `AC-P4-53-9` deferred, plan p4-53 — `DamageBar.test.tsx::ac_p4_53_9`<br>`AC-P4-53-9-openline` automated, runs now — `§53.5 the nothing-open gate, stated once ac_p4_53_9 openLine reads nothing open exactly when nothingOpen does` |
+| P4-53-8 | automated | the bar is litCounts | `AC-P4-53-8` automated, runs now — `§53.5 the damage bar is litCounts ac_p4_53_8 draws one segment per lit layer in layer order, sized by its count, and no total` |
+| P4-53-9 | automated | NO DAMAGE only under the shared predicate | `AC-P4-53-9` automated, runs now — `§53.5 NO DAMAGE only under the shared gate ac_p4_53_9 draws the block exactly when nothing is lit, nothing is unverified and nothingOpen holds`<br>`AC-P4-53-9-openline` automated, runs now — `§53.5 the nothing-open gate, stated once ac_p4_53_9 openLine reads nothing open exactly when nothingOpen does` |
 | P4-53-10 | deferred | scope gates reach the new files | `AC-P4-53-10` deferred, plan p4-53 — `app/test/healthScope.test.ts::AC-P4-53-10 the word ban reads DamageBar.tsx`<br>`AC-P4-53-10-imports` deferred, plan p4-53 — `app/test/healthScope.test.ts::AC-P4-53-10 project/condition imports no HealthState, HealthSummary or HealthReading` |
 | P4-53-11 | deferred | static | `AC-P4-53-11` deferred, plan p4-53 — `conditionStyles.test.tsx::ac_p4_53_11`<br>`AC-P4-53-11-clamp` deferred, plan p4-53 — `app/test/tierClamp.test.ts::ac_p4_53_11 the clamp set is the integration base's and holds no §53 class` |
 | P4-53-12 | deferred | ink | `AC-P4-53-12` deferred, plan p4-53 — `conditionStyles.test.tsx::ac_p4_53_12` |
