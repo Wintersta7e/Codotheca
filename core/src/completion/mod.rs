@@ -197,3 +197,19 @@ pub(crate) fn restore_ruling(
     store::set_user_na(tx, project, key, na)?;
     Ok(recompute(tx, project, now)?.map_or_else(Written::Skipped, |(written, _)| written))
 }
+
+/// Withdraw a project's completion figure, leaving it not computed.
+///
+/// The exclusion purge calls this when an added exclusion leaves a project fully excluded: the
+/// figure was computed over a copy the app may no longer read. It writes no computed value, only
+/// removes one, so this module stays the single owner of the column and the evaluator its single
+/// source of a value.
+///
+/// # Errors
+/// Fails when SQLite refuses the write.
+pub(crate) fn mark_not_computed(
+    tx: &Transaction<'_>,
+    project: ProjectId,
+) -> Result<(), IndexError> {
+    set_completion(tx, project, Completion::NotComputed)
+}

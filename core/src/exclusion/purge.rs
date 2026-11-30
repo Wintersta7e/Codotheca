@@ -10,10 +10,10 @@ use std::collections::BTreeSet;
 
 use rusqlite::Transaction;
 
+use crate::completion::mark_not_computed;
 use crate::completion::store::slug;
 use crate::exclusion::store::CoverageDelta;
 use crate::exclusion::visibility::is_fully_excluded;
-use crate::index::completion::{set_completion, Completion};
 use crate::index::sidecar::Entry;
 use crate::index::IndexError;
 use crate::jobs::content_scan::{reset_scan_progress, ResetScope};
@@ -154,7 +154,7 @@ fn purge_project(tx: &Transaction<'_>, project: ProjectId) -> Result<(), IndexEr
         ),
         [project.0],
     )?;
-    set_completion(tx, project, Completion::NotComputed)?;
+    mark_not_computed(tx, project)?;
     // GA24: `project_check` is the user's section; only its derived columns are written.
     for key in PURGED_CHECKS {
         tx.execute(
