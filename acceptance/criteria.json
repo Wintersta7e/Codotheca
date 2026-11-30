@@ -16615,7 +16615,7 @@
       "checks": [
         {
           "id": "AC-P4-53-2",
-          "status": "deferred",
+          "status": "automated",
           "runner": "cargo",
           "owner": "p4-53",
           "test": "condition_projection::ac_p4_53_2_none_holds",
@@ -16623,7 +16623,7 @@
         },
         {
           "id": "AC-P4-53-2-band-null",
-          "status": "deferred",
+          "status": "automated",
           "runner": "cargo",
           "owner": "p4-53",
           "test": "condition_projection::ac_p4_53_2_band_null",
@@ -16631,7 +16631,7 @@
         },
         {
           "id": "AC-P4-53-2-band-offline",
-          "status": "deferred",
+          "status": "automated",
           "runner": "cargo",
           "owner": "p4-53",
           "test": "condition_projection::ac_p4_53_2_band_offline",
@@ -16639,7 +16639,7 @@
         },
         {
           "id": "AC-P4-53-2-band-empty",
-          "status": "deferred",
+          "status": "automated",
           "runner": "cargo",
           "owner": "p4-53",
           "test": "condition_projection::ac_p4_53_2_band_empty",
@@ -16647,7 +16647,7 @@
         },
         {
           "id": "AC-P4-53-2-clock-null",
-          "status": "deferred",
+          "status": "automated",
           "runner": "cargo",
           "owner": "p4-53",
           "test": "condition_projection::ac_p4_53_2_clock_null",
@@ -16655,7 +16655,7 @@
         },
         {
           "id": "AC-P4-53-2-reference",
-          "status": "deferred",
+          "status": "automated",
           "runner": "cargo",
           "owner": "p4-53",
           "test": "condition_projection::ac_p4_53_2_reference",
@@ -16663,7 +16663,7 @@
         },
         {
           "id": "AC-P4-53-2-archived",
-          "status": "deferred",
+          "status": "automated",
           "runner": "cargo",
           "owner": "p4-53",
           "test": "condition_projection::ac_p4_53_2_archived",
@@ -16671,7 +16671,7 @@
         },
         {
           "id": "AC-P4-53-2-lifecycle-done",
-          "status": "deferred",
+          "status": "automated",
           "runner": "cargo",
           "owner": "p4-53",
           "test": "condition_projection::ac_p4_53_2_lifecycle_done",
@@ -16679,7 +16679,7 @@
         },
         {
           "id": "AC-P4-53-2-session-open",
-          "status": "deferred",
+          "status": "automated",
           "runner": "cargo",
           "owner": "p4-53",
           "test": "condition_projection::ac_p4_53_2_session_open",
@@ -16687,7 +16687,7 @@
         },
         {
           "id": "AC-P4-53-2-fully-excluded",
-          "status": "deferred",
+          "status": "automated",
           "runner": "cargo",
           "owner": "p4-53",
           "test": "condition_projection::ac_p4_53_2_fully_excluded",
@@ -16695,7 +16695,7 @@
         },
         {
           "id": "AC-P4-53-2-partially-excluded",
-          "status": "deferred",
+          "status": "automated",
           "runner": "cargo",
           "owner": "p4-53",
           "test": "condition_projection::ac_p4_53_2_partially_excluded",
