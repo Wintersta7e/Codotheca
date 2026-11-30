@@ -7851,7 +7851,7 @@
           "status": "automated",
           "runner": "vitest",
           "owner": "p3-33",
-          "test": "[p3] the open page draws three condition dots counts the heros band-1 dot, the identity lines and the condition lines",
+          "test": "[p3] the open page draws three condition dots ac_p4_53_6 counts the heros band-1 dot, the identity lines and the condition lines",
           "assert": "An open project page carries three condition dots \u2014 the hero's band-1 dot, the identity line's and the condition line's.",
           "source": "\u00a733.7"
         }
@@ -16782,11 +16782,20 @@
           "assert": "Per the dial's state table: material NULL gives no inner-ring element and no divergence; both clocks on the ladder light exactly one sector per ring at LADDER_POSITION, filled with conditionDot's value; offline or empty on a ring, or isReference or isArchived, light zero sectors on that ring (both rings under an override). The centre word and the legend are AC-P4-53-6-legend."
         },
         {
-          "id": "AC-P4-53-6-dots",
-          "status": "deferred",
+          "id": "AC-P4-53-6-legend",
+          "status": "automated",
           "runner": "vitest",
           "owner": "p4-53",
-          "test": "ProjectPage.test.tsx::AC-P4-53-6",
+          "test": "the CONDITION panel ac_p4_53_6 shows the band word in the centre and each drawn clock in the legend by age",
+          "assert": "The visible centre word equals the slug for each ladder value and is aria-hidden, so the visually hidden 'Condition: <slug>' is the only announced carrier of it; material NULL gives one legend row; both clocks give two rows, SIGNAL then MATERIAL, whose ages equal formatAge(now - clock); a NULL clock's row holds its ring's band word and matches no /\\b0\\s*d\\b/."
+        },
+        {
+          "id": "AC-P4-53-6-dots",
+          "shares": "AC-P3-33-11-dots",
+          "status": "automated",
+          "runner": "vitest",
+          "owner": "p4-53",
+          "test": "[p3] the open page draws three condition dots ac_p4_53_6 counts the heros band-1 dot, the identity lines and the condition lines",
           "assert": "The project page's condition dots still number three (the existing dots test, re-tagged with the criterion id)."
         }
       ]

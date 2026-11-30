@@ -2,7 +2,9 @@ import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ConditionSignal } from '../../../generated/protocol';
 import { conditionDot, DOT_SIZE_PX } from '../../derive/condition';
+import { formatAge } from '../../derive/observation';
 import { ConditionPanel } from './ConditionPanel';
+import { CONDITION_COPY } from './copy';
 import { LADDER_POSITION, needleAngle } from './dial';
 
 afterEach(cleanup);
@@ -17,10 +19,19 @@ const ALL: readonly ConditionSignal[] = [
   'empty',
 ];
 
+/** The read instant, in seconds; each clock defaults to a few days before it. */
+const NOW = 1_800_000_000;
+const DAY = 86_400;
+
 function draw(
   signal: ConditionSignal | null,
   material: ConditionSignal | null,
-  over: { isReference?: boolean; isArchived?: boolean } = {},
+  over: {
+    isReference?: boolean;
+    isArchived?: boolean;
+    lastInteractionAt?: number | null;
+    lastCommitAt?: number | null;
+  } = {},
 ): HTMLElement {
   const { container } = render(
     <ConditionPanel
@@ -28,6 +39,11 @@ function draw(
       material={material}
       isReference={over.isReference ?? false}
       isArchived={over.isArchived ?? false}
+      lastInteractionAt={
+        over.lastInteractionAt === undefined ? NOW - 3 * DAY : over.lastInteractionAt
+      }
+      lastCommitAt={over.lastCommitAt === undefined ? NOW - 40 * DAY : over.lastCommitAt}
+      now={NOW}
     />,
   );
   return container;
@@ -202,6 +218,64 @@ describe('the CONDITION panel', () => {
       expect(ring(container, 'material')).not.toBeNull();
       expect(lit(container, 'signal').length).toBe(0);
       expect(lit(container, 'material').length).toBe(0);
+      cleanup();
+    }
+  });
+
+  it('ac_p4_53_6 shows the band word in the centre and each drawn clock in the legend by age', () => {
+    const rows = (container: HTMLElement): HTMLElement[] => [
+      ...container.querySelectorAll<HTMLElement>('.cp-condition-legend-row'),
+    ];
+    // Every text node carrying the word, outside an aria-hidden subtree: what a reader announces.
+    const announced = (container: HTMLElement, word: string): Element[] => {
+      const found: Element[] = [];
+      const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+        const parent = node.parentElement;
+        if (parent === null || !(node.textContent ?? '').includes(word)) continue;
+        if (parent.closest('[aria-hidden="true"]') === null) found.push(parent);
+      }
+      return found;
+    };
+
+    const ladder = ALL.filter((s) => s !== 'offline' && s !== 'empty');
+    expect(ladder.length).toBe(5);
+    for (const signal of ladder) {
+      const container = draw(signal, signal);
+      const word = container.querySelector<HTMLElement>('.cp-condition-word');
+      expect(word?.textContent).toBe(signal);
+      expect(word?.getAttribute('aria-hidden')).toBe('true');
+      const hidden = container.querySelector('.cdt-visually-hidden');
+      expect(hidden?.textContent).toBe(`Condition: ${signal}`);
+      expect(announced(container, signal)).toEqual([hidden]);
+      cleanup();
+    }
+
+    // Material never computed: one legend row, the interaction clock's.
+    const alone = rows(draw('idle', null));
+    expect(alone.length).toBe(1);
+    expect(alone[0]?.getAttribute('data-ring')).toBe('signal');
+    cleanup();
+
+    // Both clocks: two rows, SIGNAL then MATERIAL, each aged from the read instant.
+    const both = rows(
+      draw('idle', 'neglected', { lastInteractionAt: NOW - 3 * DAY, lastCommitAt: NOW - 40 * DAY }),
+    );
+    expect(both.map((row) => row.textContent)).toEqual([
+      `${CONDITION_COPY.signal} · ${formatAge(3 * DAY)}`,
+      `${CONDITION_COPY.material} · ${formatAge(40 * DAY)}`,
+    ]);
+    cleanup();
+
+    // A NULL clock: that row carries its ring's band word, never a zero age.
+    for (const [over, which, word] of [
+      [{ lastInteractionAt: null }, 'signal', 'idle'],
+      [{ lastCommitAt: null }, 'material', 'neglected'],
+    ] as const) {
+      const container = draw('idle', 'neglected', over);
+      const row = container.querySelector(`.cp-condition-legend-row[data-ring="${which}"]`);
+      expect(row?.textContent).toBe(`${CONDITION_COPY[which]} · ${word}`);
+      expect(row?.textContent).not.toMatch(/\b0\s*d\b/);
       cleanup();
     }
   });

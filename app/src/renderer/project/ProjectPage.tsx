@@ -408,13 +408,18 @@ export function ProjectPageView({
                   {/* [p3] §33.7's two clocks, in OVERVIEW rather than in the health tab. §30.7
                       mounts that tab on a predicate of its own; these are phase-1 derived facts
                       every project has whether or not a health reading exists, so mounting them
-                      behind that predicate would hide a computed fact. This panel reads neither
-                      the reading nor any exclusion — it is handed two condition values. */}
+                      behind that predicate would hide a computed fact. §53.3: the panel is
+                      handed the two condition values, the row's two clocks and the read instant
+                      their ages are measured from; it still reads neither the reading nor any
+                      exclusion. */}
                   <ConditionPanel
                     signal={detail.row.conditionSignal}
                     material={detail.conditionMaterial}
                     isReference={detail.row.isReference}
                     isArchived={detail.row.isArchived}
+                    lastInteractionAt={detail.row.lastInteractionAt}
+                    lastCommitAt={detail.row.lastCommitAt}
+                    now={deps.now()}
                   />
                   <BackupStateBlock state={detail.backup} location={primary} now={deps.now()} />
                   <LocationsPanel

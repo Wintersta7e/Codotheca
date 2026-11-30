@@ -478,7 +478,7 @@ describe('the removal the page offers', () => {
  * a second copy of §5.4a's table is the defect criterion 58 exists to catch.
  */
 describe('[p3] the open page draws three condition dots', () => {
-  it('counts the heros band-1 dot, the identity lines and the condition lines', async () => {
+  it('ac_p4_53_6 counts the heros band-1 dot, the identity lines and the condition lines', async () => {
     mount(
       detailFixture({
         row: rowFixture({ conditionSignal: 'idle' }),

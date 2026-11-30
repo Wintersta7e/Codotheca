@@ -1332,6 +1332,12 @@
 
 /* The outer ring is the dial's outline; the inner one sits inside it. An off-ladder value's ring
    carries `conditionDot`'s own treatment (offline bright, empty dashed) in place of the hairline. */
+/* The rings and needles are one decorative layer; the centre line sits above it. */
+.cp-condition-dial {
+  position: absolute;
+  inset: 0;
+}
+
 .cp-ring {
   position: absolute;
   inset: 0;
@@ -1362,36 +1368,61 @@
   );
 }
 
+/* Each needle points across its own ring and turns about the dial's centre (88px down), leaving
+   the centre clear for the condition line. */
 .cp-needle {
   position: absolute;
   left: 50%;
-  top: 8px;
+  top: 2px;
   width: 2px;
-  height: 80px;
+  height: 24px;
   margin-left: -1px;
-  transform-origin: bottom center;
+  transform-origin: 50% 86px;
   background-color: var(--cdt-needle-fill);
   border: var(--cdt-needle-ring);
 }
 
 .cp-needle[data-needle='material'] {
-  top: 36px;
-  height: 52px;
+  top: 30px;
+  height: 20px;
+  transform-origin: 50% 58px;
 }
 
+/* §53.3: the condition line is drawn in the dial's centre — dot and word, the divergence under. */
 .cp-condition-line {
+  position: absolute;
+  inset: 0;
   display: flex;
+  flex-wrap: wrap;
+  align-content: center;
   align-items: center;
-  gap: 8px;
-  margin: 10px 0 0;
+  justify-content: center;
+  gap: 4px 6px;
+  margin: 0;
   font-size: 12px;
   color: var(--text-3);
+}
+
+.cp-condition-word {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
 /* `.cp-condition-dot` is declared in base.css, shared with the shelf list's dot. */
 
 .cp-condition-divergence {
+  flex-basis: 100%;
+  text-align: center;
   letter-spacing: 0.08em;
+}
+
+.cp-condition-legend {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  color: var(--text-3);
 }
 
 /* --- [p3] §30.7 the HEALTH tab ---------------------------------------------------------- *
