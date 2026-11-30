@@ -367,8 +367,8 @@ One row per criterion; the disposition is the weakest of its checks.
 
 | Disposition | Criteria | Checks |
 |---|---|---|
-| automated | 103 | 312 |
-| deferred | 206 | 417 |
+| automated | 104 | 314 |
+| deferred | 205 | 415 |
 | manual | 23 | 27 |
 | unmeasurable | 0 | 0 |
 | external | 0 | 0 |
@@ -649,7 +649,7 @@ One row per criterion; the disposition is the weakest of its checks.
 | P4-53-7 | automated | the track's states | `AC-P4-53-7` automated, runs now — `the condition track ac_p4_53_7 draws each row of the track table and never a sentence` |
 | P4-53-8 | automated | the bar is litCounts | `AC-P4-53-8` automated, runs now — `§53.5 the damage bar is litCounts ac_p4_53_8 draws one segment per lit layer in layer order, sized by its count, and no total` |
 | P4-53-9 | automated | NO DAMAGE only under the shared predicate | `AC-P4-53-9` automated, runs now — `§53.5 NO DAMAGE only under the shared gate ac_p4_53_9 draws the block exactly when nothing is lit, nothing is unverified and nothingOpen holds`<br>`AC-P4-53-9-openline` automated, runs now — `§53.5 the nothing-open gate, stated once ac_p4_53_9 openLine reads nothing open exactly when nothingOpen does` |
-| P4-53-10 | deferred | scope gates reach the new files | `AC-P4-53-10` deferred, plan p4-53 — `app/test/healthScope.test.ts::AC-P4-53-10 the word ban reads DamageBar.tsx`<br>`AC-P4-53-10-imports` deferred, plan p4-53 — `app/test/healthScope.test.ts::AC-P4-53-10 project/condition imports no HealthState, HealthSummary or HealthReading` |
+| P4-53-10 | automated | scope gates reach the new files | `AC-P4-53-10` automated, runs now — `§30.13 audit 4 — the word ban, scoped to renderings AC-P4-53-10 the word ban reads DamageBar.tsx`<br>`AC-P4-53-10-imports` automated, runs now — `§53 — the condition panel reads no health type AC-P4-53-10 project/condition imports no HealthState, HealthSummary or HealthReading` |
 | P4-53-11 | deferred | static | `AC-P4-53-11` deferred, plan p4-53 — `conditionStyles.test.tsx::ac_p4_53_11`<br>`AC-P4-53-11-clamp` deferred, plan p4-53 — `app/test/tierClamp.test.ts::ac_p4_53_11 the clamp set is the integration base's and holds no §53 class` |
 | P4-53-12 | deferred | ink | `AC-P4-53-12` deferred, plan p4-53 — `conditionStyles.test.tsx::ac_p4_53_12` |
 | P4-54-1 | deferred | restoration by press, through production | `AC-P4-54-1` automated, runs now — `recheck::ac_p4_54_1_restoration_by_press_through_production`<br>`AC-P4-54-1-order` deferred, plan p4-54 — `recheck::ac_p4_54_1_restoration_by_press_through_production` |

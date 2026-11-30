@@ -16864,18 +16864,18 @@
       "checks": [
         {
           "id": "AC-P4-53-10",
-          "status": "deferred",
+          "status": "automated",
           "runner": "vitest",
           "owner": "p4-53",
-          "test": "app/test/healthScope.test.ts::AC-P4-53-10 the word ban reads DamageBar.tsx",
+          "test": "§30.13 audit 4 — the word ban, scoped to renderings AC-P4-53-10 the word ban reads DamageBar.tsx",
           "assert": "AC-P3-30-2's word-ban audit prints its count of files under project/health/, the set is non-empty and holds DamageBar.tsx, and the audit stays green; AC-P3-30-11a stays green."
         },
         {
           "id": "AC-P4-53-10-imports",
-          "status": "deferred",
+          "status": "automated",
           "runner": "vitest",
           "owner": "p4-53",
-          "test": "app/test/healthScope.test.ts::AC-P4-53-10 project/condition imports no HealthState, HealthSummary or HealthReading",
+          "test": "§53 — the condition panel reads no health type AC-P4-53-10 project/condition imports no HealthState, HealthSummary or HealthReading",
           "assert": "A scan of project/condition/ prints its count of files, fails at zero, and finds no import of HealthState, HealthSummary or HealthReading.",
           "scanning": true
         }

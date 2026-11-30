@@ -251,6 +251,47 @@ describe('§30.13 audit 4 — the word ban, scoped to renderings', () => {
     }
     expect(offenders).toEqual([]);
   });
+
+  /**
+   * §53.1 put the damage bar under `project/health/` so this ban reaches it. The audit above
+   * skips test files only inside its loop, so its printed count includes them; this one prints
+   * and names the rendering files it actually reads.
+   */
+  it('AC-P4-53-10 the word ban reads DamageBar.tsx', () => {
+    const read = rendererFiles
+      .map(([path]) => rel(path))
+      .filter((p) => p.includes('/project/health/') && !p.includes('.test.'));
+    // eslint-disable-next-line no-console
+    console.log(`AC-P4-53-10 the word ban reads ${String(read.length)} rendering file(s)`);
+    expect(read.length).toBeGreaterThan(0);
+    expect(read.filter((p) => p.endsWith('project/health/DamageBar.tsx'))).toHaveLength(1);
+  });
+});
+
+describe('§53 — the condition panel reads no health type', () => {
+  /**
+   * §53.1: the condition diagrams read phase-1 derived facts every indexed project has, and
+   * §30.6 rules staleness is not health. A panel importing a health type is the first step to
+   * drawing one off the other. Whole import statements are read, so a multi-line import counts.
+   */
+  it('AC-P4-53-10 project/condition imports no HealthState, HealthSummary or HealthReading', () => {
+    const condition = rendererFiles.filter(
+      ([path]) => rel(path).includes('/project/condition/') && !rel(path).includes('.test.'),
+    );
+    // eslint-disable-next-line no-console
+    console.log(`AC-P4-53-10 scanned ${String(condition.length)} file(s) under project/condition/`);
+    expect(condition.length).toBeGreaterThan(0);
+
+    const offenders: string[] = [];
+    for (const [path, text] of condition) {
+      for (const statement of text.match(/^import\b[^;]*;/gmu) ?? []) {
+        if (/\b(HealthState|HealthSummary|HealthReading)\b/u.test(statement)) {
+          offenders.push(`${rel(path)}: ${statement}`);
+        }
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
 });
 
 describe('§29.8 the in-context ask is not a modal and not a first-run row', () => {
