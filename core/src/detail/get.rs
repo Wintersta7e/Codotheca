@@ -22,9 +22,9 @@ use crate::projects::rows::{
 use crate::proto::dispatch::{parse_args, CommandFailure};
 use crate::protocol::{
     Activity, ActivityWeek, AssociationKind, CheckState, CompletionCheckRow, CompletionDetail,
-    ConditionSignal, HeadComparison, LaneState, LocationDetail, LocationId, LocationRef,
-    ProjectDetail, ProjectId, ProjectsGetArgs, RemoteLinkBasis, ResolvedTarget, SessionRef,
-    TargetRow,
+    ConditionProjection, ConditionSignal, HeadComparison, LaneState, LocationDetail, LocationId,
+    LocationRef, ProjectDetail, ProjectId, ProjectRow, ProjectsGetArgs, RemoteLinkBasis,
+    ResolvedTarget, SessionRef, TargetRow,
 };
 
 /// §8.5.5's chart: 26 weekly slots, the axis running `26 WEEKS AGO` → `THIS WEEK`.
@@ -287,6 +287,22 @@ fn live_session(
         .map_err(internal)
 }
 
+/// [p4-gaps] §53.2's projection for one loaded row. Band, clock, lifecycle and exclusion all
+/// come from that one row read, so the projection is cut from the clock the stored band was cut
+/// from; `session_open` is the handler's own `live_session` answer, never a second read.
+fn projection_of(row: &ProjectRow, now: i64, session_open: bool) -> Option<ConditionProjection> {
+    crate::derive::condition::projection(&crate::derive::condition::ProjectionInputs {
+        stored: row.condition_signal,
+        last_interaction_at: row.last_interaction_at,
+        read_now: now,
+        is_reference: row.is_reference,
+        is_archived: row.is_archived,
+        lifecycle_done: row.lifecycle == crate::protocol::ProjectLifecycle::Done,
+        session_open,
+        fully_excluded: row.is_excluded,
+    })
+}
+
 /// The 26 slot boundaries, oldest first. The newest slot ends at `now`, which is what the
 /// axis's `THIS WEEK` label names.
 fn week_starts(now: i64) -> Vec<i64> {
@@ -470,6 +486,11 @@ pub fn handle_project_get(
     // than `suppressed`, and a switched-off check's items have already left the list (§30.9).
     let (health, debt) = crate::health::read_for_project(conn, ProjectId(id)).map_err(internal)?;
 
+    // [p4-gaps] §53.2: computed once here, because both the wire's `liveSession` and the
+    // projection's fifth NULL condition read it.
+    let session = live_session(conn, id)?;
+    let condition_projection = projection_of(&row, ctx.now, session.is_some());
+
     Ok(ProjectDetail {
         resolved_target: resolved_target(
             conn,
@@ -498,7 +519,7 @@ pub fn handle_project_get(
         reroll_offset: row.reroll_offset,
         playtime_seconds: crate::session::store::playtime_seconds(conn, ProjectId(id))
             .map_err(internal)?,
-        live_session: live_session(conn, id)?,
+        live_session: session,
         activity: activity(conn, id, ctx.now, scalars.is_shallow)?,
         recent_commits,
         first_commit_sha: scalars.first_commit_sha,
@@ -524,6 +545,9 @@ pub fn handle_project_get(
             .condition_material
             .as_deref()
             .and_then(enum_from_column::<ConditionSignal>),
+        // [p4-gaps] §53.2's ghost rung, derived at read time and **stored nowhere** — §32.8's
+        // precedent: every input already has an owner, so a column would be a second one.
+        condition_projection,
         // [p3] §31.6. **Non-NULL iff ten rows exist**, so a Reference project, a not-cloned one
         // and one the evaluator has not reached all carry NULL — and the `evaluable == 0` case
         // carries a PRESENT detail with ten rows and zero scalars, which is the only surface

@@ -1304,12 +1304,27 @@ test('the four totals agree with the phase-2 delta table', () => {
    * [p4-gaps] §56.11 moves it by **+2** here: `ExclusionId` and `ExclusionKind`, the stored
    * list's id and its two kinds. Its other three types land with the commands that answer them,
    * and do: `Exclusion`, `ExclusionRefusal` and `ExclusionAdd` move it by **+3** more.
+   *
+   * [p4-gaps] §53.7 moves it by **+1**: `ConditionProjection`, the condition track's ghost.
+   * `ProjectDetail.conditionProjection` is a field and moves no total.
    */
   assert.equal(
     types,
-    235,
-    `types: 160 + §28's 8 + §30's 9 + §32's 5 + §33's 5 + §31's 4 + §34's 3 + §45's 4 + §46.7's 1 − §48.13's 2 + §46.15's 6 + §38.3a's 1 + §38.5's 3 + §39's 9 + §40's 5 + §43's 6 + §11.1's 1 + RevealLanguage 1 + §54's 1 + §56's 5; found ${types}`,
+    236,
+    `types: 160 + §28's 8 + §30's 9 + §32's 5 + §33's 5 + §31's 4 + §34's 3 + §45's 4 + §46.7's 1 − §48.13's 2 + §46.15's 6 + §38.3a's 1 + §38.5's 3 + §39's 9 + §40's 5 + §43's 6 + §11.1's 1 + RevealLanguage 1 + §54's 1 + §56's 5 + §53's 1; found ${types}`,
   );
+});
+
+/**
+ * [p4-gaps] §53.2's one type, asserted by SHAPE: it reuses the generated `ConditionSignal` (R31),
+ * and the page reads it from one optional `ProjectDetail` field.
+ */
+test('§53 declares ConditionProjection', () => {
+  assert.deepEqual(schema.types.ConditionProjection.fields, {
+    horizonDays: 'u32',
+    signal: 'ConditionSignal',
+  });
+  assert.equal(schema.types.ProjectDetail.fields.conditionProjection, 'ConditionProjection?');
 });
 
 /**

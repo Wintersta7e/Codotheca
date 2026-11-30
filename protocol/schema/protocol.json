@@ -312,6 +312,14 @@
       "kind": "enum",
       "variants": ["live", "idle", "dormant", "neglected", "abandoned", "offline", "empty"]
     },
+    "ConditionProjection": {
+      "kind": "struct",
+      "fields": {
+        "horizonDays": "u32",
+        "signal": "ConditionSignal"
+      },
+      "$comment": "[p4-gaps] §53.2: the rung `row.conditionSignal` would read after `horizonDays` more untouched days, computed at read time by `projects.get` and stored nowhere. Reuses the generated `ConditionSignal` (R31); `signal` is never `offline` or `empty`. The field carrying it is NULL under §53.2's six conditions."
+    },
     "ArtState": { "kind": "enum", "variants": ["pending", "ready", "failed", "stale"] },
     "DescriptionSource": {
       "kind": "enum",
@@ -957,6 +965,7 @@
         "dependencyObservedAt": "Timestamp?",
         "health": "HealthReading",
         "conditionMaterial": "ConditionSignal?",
+        "conditionProjection": "ConditionProjection?",
         "completion": "CompletionDetail?"
       },
       "$comment": "[p3] `conditionMaterial` is §33.7's inner needle — the COMMIT clock, beside `row.conditionSignal`'s interaction clock. R138: phase 1 computes and stores it (`core/src/derive/persist.rs:26,149,165`) and it reached no wire type at all, which made `AC-P3-33-11` unpassable. It reuses the generated `ConditionSignal` and declares no second enum (R31), so it is a FIELD addition and moves no total. **NULL means *never computed*** and draws no inner needle and no divergence line — never a needle at zero. It lands on `ProjectDetail` rather than `ProjectRow` because the panel is page-only, the same shape as §30.7's *no grid surface renders a health count*. `completion` is §31.6's, NULL until ten rows exist."

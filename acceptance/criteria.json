@@ -16599,7 +16599,7 @@
         },
         {
           "id": "AC-P4-53-1-table",
-          "status": "deferred",
+          "status": "automated",
           "runner": "cargo",
           "owner": "p4-53",
           "test": "derive::condition::tests::ac_p4_53_1_projection_is_the_ladder_at_days_plus_horizon",
@@ -16711,7 +16711,7 @@
       "checks": [
         {
           "id": "AC-P4-53-3",
-          "status": "deferred",
+          "status": "automated",
           "runner": "cargo",
           "owner": "p4-53",
           "test": "derive::condition::tests::ac_p4_53_3_never_warmer_than_now",

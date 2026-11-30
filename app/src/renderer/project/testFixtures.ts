@@ -242,6 +242,9 @@ export function detailFixture(over: Partial<ProjectDetail> = {}): ProjectDetail 
     // history has not been read honestly carries — and §33.7 draws no inner needle and no
     // divergence line for it, never a needle at zero.
     conditionMaterial: null,
+    // [p4-gaps] §53.2. `null` is *no projection*, which every fixture without a ladder band
+    // honestly has; a test about the track's ghost overrides it.
+    conditionProjection: null,
     // [p3] §31.8. `null` is *the evaluator has not reached this project* — no `project_check`
     // rows exist, which is every project's first-scan state. It is a different fact from ten
     // rows with `evaluable === 0`, where the detail is PRESENT and is the only surface that
