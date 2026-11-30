@@ -367,8 +367,8 @@ One row per criterion; the disposition is the weakest of its checks.
 
 | Disposition | Criteria | Checks |
 |---|---|---|
-| automated | 96 | 301 |
-| deferred | 213 | 427 |
+| automated | 97 | 303 |
+| deferred | 212 | 425 |
 | manual | 23 | 27 |
 | unmeasurable | 0 | 0 |
 | external | 0 | 0 |
@@ -644,7 +644,7 @@ One row per criterion; the disposition is the weakest of its checks.
 | P4-53-2 | automated | the six NULL conditions, through projects.get | `AC-P4-53-2` automated, runs now — `condition_projection::ac_p4_53_2_none_holds`<br>`AC-P4-53-2-band-null` automated, runs now — `condition_projection::ac_p4_53_2_band_null`<br>`AC-P4-53-2-band-offline` automated, runs now — `condition_projection::ac_p4_53_2_band_offline`<br>`AC-P4-53-2-band-empty` automated, runs now — `condition_projection::ac_p4_53_2_band_empty`<br>`AC-P4-53-2-clock-null` automated, runs now — `condition_projection::ac_p4_53_2_clock_null`<br>`AC-P4-53-2-reference` automated, runs now — `condition_projection::ac_p4_53_2_reference`<br>`AC-P4-53-2-archived` automated, runs now — `condition_projection::ac_p4_53_2_archived`<br>`AC-P4-53-2-lifecycle-done` automated, runs now — `condition_projection::ac_p4_53_2_lifecycle_done`<br>`AC-P4-53-2-session-open` automated, runs now — `condition_projection::ac_p4_53_2_session_open`<br>`AC-P4-53-2-fully-excluded` automated, runs now — `condition_projection::ac_p4_53_2_fully_excluded`<br>`AC-P4-53-2-partially-excluded` automated, runs now — `condition_projection::ac_p4_53_2_partially_excluded` |
 | P4-53-3 | deferred | never warmer than NOW | `AC-P4-53-3` automated, runs now — `derive::condition::tests::ac_p4_53_3_never_warmer_than_now`<br>`AC-P4-53-3-ghost` deferred, plan p4-53 — `ConditionTrack.test.tsx::ac_p4_53_3` |
 | P4-53-4 | deferred | the ghost label is the wire's | `AC-P4-53-4` deferred, plan p4-53 — `ProjectPage.test.tsx::ac_p4_53_4 the ghost label is the wire's horizon` |
-| P4-53-5 | deferred | the empty dial is gone | `AC-P4-53-5` deferred, plan p4-53 — `ConditionPanel.test.tsx::ac_p4_53_5 draws no panel for a NULL band, with and without isReference`<br>`AC-P4-53-5-excluded` deferred, plan p4-53 — `ProjectPage.test.tsx::ac_p4_53_5 a fully excluded project's page draws no CONDITION panel` |
+| P4-53-5 | automated | the empty dial is gone | `AC-P4-53-5` automated, runs now — `the CONDITION panel ac_p4_53_5 draws no panel for a NULL band, with and without isReference`<br>`AC-P4-53-5-excluded` automated, runs now — `ac_p4_53_5 a fully excluded project's page draws no CONDITION panel` |
 | P4-53-6 | deferred | the dial's states | `AC-P4-53-6` deferred, plan p4-53 — `ConditionPanel.test.tsx::ac_p4_53_6`<br>`AC-P4-53-6-dots` deferred, plan p4-53 — `ProjectPage.test.tsx::AC-P4-53-6` |
 | P4-53-7 | deferred | the track's states | `AC-P4-53-7` deferred, plan p4-53 — `ConditionTrack.test.tsx::ac_p4_53_7` |
 | P4-53-8 | deferred | the bar is litCounts | `AC-P4-53-8` deferred, plan p4-53 — `DamageBar.test.tsx::ac_p4_53_8` |

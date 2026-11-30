@@ -26,7 +26,10 @@ import { DOT_SIZE_PX, conditionDot, type ConditionDot } from '../../derive/condi
 import { divergence, needleAngle } from './dial';
 
 export interface ConditionPanelProps {
-  /** The interaction clock. `null` — never indexed — draws no outer needle. */
+  /**
+   * The interaction clock. `null` — never indexed — draws no panel at all; §11.1's badge
+   * carries the state.
+   */
   readonly signal: ConditionSignal | null;
   /** The commit clock. `null` is **never computed** and draws no inner needle. */
   readonly material: ConditionSignal | null;
@@ -45,24 +48,24 @@ function needleStyle(signal: ConditionSignal, dot: ConditionDot): CSSProperties 
   } as CSSProperties;
 }
 
-export function ConditionPanel(props: ConditionPanelProps): ReactElement {
+export function ConditionPanel(props: ConditionPanelProps): ReactElement | null {
+  const { signal } = props;
+  // §53.3: no band, no panel — decided before anything is computed, because `conditionDot`
+  // rings a Reference project even with no band and would otherwise draw an empty dial.
+  if (signal === null) return null;
   const overrides = { isReference: props.isReference, isArchived: props.isArchived };
-  const outer = conditionDot({ signal: props.signal, ...overrides });
+  const outer = conditionDot({ signal, ...overrides });
   const inner =
     props.material === null ? null : conditionDot({ signal: props.material, ...overrides });
-  const reading = props.signal === null ? null : divergence(props.signal, props.material);
+  const reading = divergence(signal, props.material);
   const size = DOT_SIZE_PX.conditionLine;
 
   return (
     <section className="cp-condition" data-testid="cp-condition" aria-label="Condition">
       <h3 className="cp-condition-title">CONDITION</h3>
       <div className="cp-condition-rose" aria-hidden="true">
-        {props.signal === null || outer === null ? null : (
-          <span
-            className="cp-needle"
-            data-needle="signal"
-            style={needleStyle(props.signal, outer)}
-          />
+        {outer === null ? null : (
+          <span className="cp-needle" data-needle="signal" style={needleStyle(signal, outer)} />
         )}
         {props.material === null || inner === null ? null : (
           <span
@@ -88,7 +91,7 @@ export function ConditionPanel(props: ConditionPanelProps): ReactElement {
         />
         {/* §11.7: the mark is decoration; the name is the accessible half, and it is
             `conditionDotName`'s — a second spelling here would be a second vocabulary. */}
-        <span className="cdt-visually-hidden">{conditionDotName(props.signal)}</span>
+        <span className="cdt-visually-hidden">{conditionDotName(signal)}</span>
         {reading === null ? null : (
           <span className="cp-condition-divergence" data-testid="cp-condition-divergence">
             {reading}

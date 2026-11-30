@@ -507,3 +507,11 @@ describe('[p3] the open page draws three condition dots', () => {
     expect(panel.closest('[data-tab]')?.getAttribute('data-tab')).toBe('overview');
   });
 });
+
+it("ac_p4_53_5 a fully excluded project's page draws no CONDITION panel", async () => {
+  // GA20: excluding every copy leaves the project with no band, and no band draws no panel.
+  mount(detailFixture({ row: rowFixture({ conditionSignal: null, isExcluded: true }) }));
+  const panel = await screen.findByTestId('cp-tabpanel');
+  expect(panel.dataset['tab']).toBe('overview');
+  expect(screen.queryByTestId('cp-condition')).toBeNull();
+});

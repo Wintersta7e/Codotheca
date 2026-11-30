@@ -133,11 +133,15 @@ describe('the CONDITION panel', () => {
     expect(html).not.toContain('cooling');
   });
 
-  it('draws no outer needle when nothing has ever been indexed', () => {
-    // `condition_signal IS NULL` draws no dot at all on every surface (criterion 58); the
-    // NOT INDEXED badge carries the state.
-    const container = draw(null, null);
-    expect(container.querySelectorAll('.cp-needle').length).toBe(0);
-    expect(container.querySelector('[data-testid="cp-condition-divergence"]')).toBeNull();
+  it('ac_p4_53_5 draws no panel for a NULL band, with and without isReference', () => {
+    // §53.3: no band, no panel; the NOT INDEXED badge carries the state. `conditionDot` rings a
+    // Reference project even with no band, so the early return must not lean on it.
+    for (const isReference of [false, true]) {
+      const container = draw(null, null, { isReference });
+      expect(container.querySelector('[data-testid="cp-condition"]')).toBeNull();
+      expect(container.querySelector('.cp-condition-rose')).toBeNull();
+      expect(container.innerHTML).toBe('');
+      cleanup();
+    }
   });
 });

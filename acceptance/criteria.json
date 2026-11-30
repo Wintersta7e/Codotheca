@@ -16751,18 +16751,18 @@
       "checks": [
         {
           "id": "AC-P4-53-5",
-          "status": "deferred",
+          "status": "automated",
           "runner": "vitest",
           "owner": "p4-53",
-          "test": "ConditionPanel.test.tsx::ac_p4_53_5 draws no panel for a NULL band, with and without isReference",
+          "test": "the CONDITION panel ac_p4_53_5 draws no panel for a NULL band, with and without isReference",
           "assert": "ConditionPanel with signal null, with isReference false and true, renders no [data-testid=cp-condition] and no .cp-condition-rose; it replaces the old outer-needle test rather than sitting beside it."
         },
         {
           "id": "AC-P4-53-5-excluded",
-          "status": "deferred",
+          "status": "automated",
           "runner": "vitest",
           "owner": "p4-53",
-          "test": "ProjectPage.test.tsx::ac_p4_53_5 a fully excluded project's page draws no CONDITION panel",
+          "test": "ac_p4_53_5 a fully excluded project's page draws no CONDITION panel",
           "assert": "GA20: a fully excluded project's page, its band NULL and isExcluded true, draws no CONDITION panel at all."
         }
       ]
