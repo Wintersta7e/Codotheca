@@ -86,6 +86,46 @@ describe('the tier clamp, derived from motion.css', () => {
     expect(clamped.has('cdt-surge')).toBe(false);
   });
 
+  /**
+   * §53.6: the condition panel, its track and the damage bar are static by construction, so the
+   * clamp must not need to reach them. The set is frozen as this file's own parser derives it at
+   * the integration base `d83188d`; `motion.css` there is byte-identical to `294fa29`, so the two
+   * sets are one. A later merge that adds a class re-captures this array in the same change.
+   */
+  it("ac_p4_53_11 the clamp set is the integration base's and holds no §53 class", () => {
+    const { all } = sets();
+    expect([...all].sort()).toEqual([
+      'cdt-bloom',
+      'cdt-bracket',
+      'cdt-card',
+      'cdt-card-halo',
+      'cdt-decay',
+      'cdt-dot',
+      'cdt-level-digit',
+      'cdt-pin-silhouette',
+      'cdt-plate',
+      'cdt-scanline',
+      'cdt-sigil',
+      'cdt-specular',
+      'cdt-strip',
+      'cdt-surge',
+      'cdt-xp-fill',
+    ]);
+    const section = [
+      'cp-ring',
+      'cp-track',
+      'cp-damage',
+      'cp-condition-word',
+      'cp-condition-legend',
+    ];
+    for (const name of all) {
+      expect(
+        section.some((prefix) => name.startsWith(prefix)),
+        `${name} is a §53 class in the clamp`,
+      ).toBe(false);
+    }
+  });
+
   it('keeps the groups disjoint where §11.6 says they are', () => {
     const { displayNone, noTransform } = sets();
     for (const name of displayNone) {

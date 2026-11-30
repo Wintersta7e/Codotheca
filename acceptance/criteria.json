@@ -16889,18 +16889,18 @@
       "checks": [
         {
           "id": "AC-P4-53-11",
-          "status": "deferred",
+          "status": "automated",
           "runner": "vitest",
           "owner": "p4-53",
-          "test": "conditionStyles.test.tsx::ac_p4_53_11",
-          "assert": "With projectPage.css and motion.css asserted non-empty first, a mounted page under each data-effects-tier resolves, through getComputedStyle on the real dial sector, track-mark and damage-segment elements, animation-name none and a zero transition-duration."
+          "test": "\u00a753.6 the condition panel and the damage bar hold still ac_p4_53_11 the lit sector, the track marks and a damage segment resolve no animation and no transition at every tier",
+          "assert": "With projectPage.css and motion.css asserted non-empty first, a mounted page under each data-effects-tier resolves, through getComputedStyle on the real lit dial sector, both track marks and each damage segment, no keyframe in the animation shorthand or animation-name, and every duration parsed from the transition shorthand and transition-duration zero (jsdom does not expand the shorthands)."
         },
         {
           "id": "AC-P4-53-11-clamp",
-          "status": "deferred",
+          "status": "automated",
           "runner": "vitest",
           "owner": "p4-53",
-          "test": "app/test/tierClamp.test.ts::ac_p4_53_11 the clamp set is the integration base's and holds no \u00a753 class",
+          "test": "the tier clamp, derived from motion.css ac_p4_53_11 the clamp set is the integration base's and holds no \u00a753 class",
           "assert": "motion.css's derived clamp selector set equals its frozen base set and holds no class this section adds."
         }
       ]
@@ -16913,10 +16913,10 @@
       "checks": [
         {
           "id": "AC-P4-53-12",
-          "status": "deferred",
+          "status": "automated",
           "runner": "vitest",
           "owner": "p4-53",
-          "test": "conditionStyles.test.tsx::ac_p4_53_12",
+          "test": "\u00a753.9 the panel and the bar are drawn in tokens, on the ink floor ac_p4_53_12 every colour of the section rules is a token or a conditionDot property, and every word resolves to text-3 or lighter",
           "assert": "Every colour declared by a rule this section adds resolves to a design token or a --cdt-* property set from conditionDot (the rule count printed, failing at zero), and every decision-carrying element resolves its color to --text-3 or lighter, measured on the mounted element.",
           "scanning": true
         }

@@ -367,8 +367,8 @@ One row per criterion; the disposition is the weakest of its checks.
 
 | Disposition | Criteria | Checks |
 |---|---|---|
-| automated | 104 | 314 |
-| deferred | 205 | 415 |
+| automated | 106 | 317 |
+| deferred | 203 | 412 |
 | manual | 23 | 27 |
 | unmeasurable | 0 | 0 |
 | external | 0 | 0 |
@@ -650,8 +650,8 @@ One row per criterion; the disposition is the weakest of its checks.
 | P4-53-8 | automated | the bar is litCounts | `AC-P4-53-8` automated, runs now — `§53.5 the damage bar is litCounts ac_p4_53_8 draws one segment per lit layer in layer order, sized by its count, and no total` |
 | P4-53-9 | automated | NO DAMAGE only under the shared predicate | `AC-P4-53-9` automated, runs now — `§53.5 NO DAMAGE only under the shared gate ac_p4_53_9 draws the block exactly when nothing is lit, nothing is unverified and nothingOpen holds`<br>`AC-P4-53-9-openline` automated, runs now — `§53.5 the nothing-open gate, stated once ac_p4_53_9 openLine reads nothing open exactly when nothingOpen does` |
 | P4-53-10 | automated | scope gates reach the new files | `AC-P4-53-10` automated, runs now — `§30.13 audit 4 — the word ban, scoped to renderings AC-P4-53-10 the word ban reads DamageBar.tsx`<br>`AC-P4-53-10-imports` automated, runs now — `§53 — the condition panel reads no health type AC-P4-53-10 project/condition imports no HealthState, HealthSummary or HealthReading` |
-| P4-53-11 | deferred | static | `AC-P4-53-11` deferred, plan p4-53 — `conditionStyles.test.tsx::ac_p4_53_11`<br>`AC-P4-53-11-clamp` deferred, plan p4-53 — `app/test/tierClamp.test.ts::ac_p4_53_11 the clamp set is the integration base's and holds no §53 class` |
-| P4-53-12 | deferred | ink | `AC-P4-53-12` deferred, plan p4-53 — `conditionStyles.test.tsx::ac_p4_53_12` |
+| P4-53-11 | automated | static | `AC-P4-53-11` automated, runs now — `§53.6 the condition panel and the damage bar hold still ac_p4_53_11 the lit sector, the track marks and a damage segment resolve no animation and no transition at every tier`<br>`AC-P4-53-11-clamp` automated, runs now — `the tier clamp, derived from motion.css ac_p4_53_11 the clamp set is the integration base's and holds no §53 class` |
+| P4-53-12 | automated | ink | `AC-P4-53-12` automated, runs now — `§53.9 the panel and the bar are drawn in tokens, on the ink floor ac_p4_53_12 every colour of the section rules is a token or a conditionDot property, and every word resolves to text-3 or lighter` |
 | P4-54-1 | deferred | restoration by press, through production | `AC-P4-54-1` automated, runs now — `recheck::ac_p4_54_1_restoration_by_press_through_production`<br>`AC-P4-54-1-order` deferred, plan p4-54 — `recheck::ac_p4_54_1_restoration_by_press_through_production` |
 | P4-54-2 | deferred | by focus and by mount | `AC-P4-54-2` automated, runs now — `the page-mount re-check (§54.4 caller 2) AC-P4-54-2 mounting the page sends exactly one projects.recheck`<br>`AC-P4-54-2-reload` automated, runs now — `the page-mount re-check (§54.4 caller 2) AC-P4-54-2 an upserted-driven projects.get reload sends none`<br>`AC-P4-54-2-focus` deferred, plan p4-54 — `app/src/renderer/project/recheck/useRecheck.test.tsx::AC-P4-54-2 a focus event sends exactly one projects.recheck`<br>`AC-P4-54-2-visibility` deferred, plan p4-54 — `app/src/renderer/project/recheck/useRecheck.test.tsx::AC-P4-54-2 visibilitychange to visible sends exactly one`<br>`AC-P4-54-2-core` deferred, plan p4-54 — `recheck::ac_p4_54_2_the_same_command_from_any_caller_yields_the_foreground_delta` |
 | P4-54-3 | deferred | J1-fed sources | `AC-P4-54-3` deferred, plan p4-54 — `recheck::ac_p4_54_3_a_local_tag_closes_no_release_foreground`<br>`AC-P4-54-3-push` deferred, plan p4-54 — `recheck::ac_p4_54_3_a_push_made_outside_the_app_closes_unpushed_commits_foreground` |
