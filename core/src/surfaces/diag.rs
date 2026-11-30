@@ -104,6 +104,7 @@ pub fn build(
         "notes": notes(conn, include_real_paths)?,
         "scanProblems": scan_problems(conn, &mut paths)?,
         "jobStates": job_states(conn)?,
+        "exclusions": exclusions(conn, &mut paths)?,
         // §11.4: a free-text stream cannot be anonymised field by field, so the
         // bundle names it and the user attaches it deliberately.
         "log": { "path": LOG_FILE_NAME, "text": serde_json::Value::Null },
@@ -289,6 +290,38 @@ fn scan_problems(
         row["path"] = serde_json::Value::String(paths.show(&display, Some("problem")));
     }
     Ok(plain)
+}
+
+/// §56.9: the user's exclusion list. A path entry goes through the anonymiser like every other
+/// path (the list keeps no volume, so it takes the unknown-volume shape); a name entry is often
+/// the very name the user wanted kept private, so the default carries only how many there are.
+fn exclusions(
+    conn: &rusqlite::Connection,
+    paths: &mut Paths,
+) -> Result<serde_json::Value, IndexError> {
+    let mut stmt =
+        conn.prepare("SELECT id, kind, entry, created_at FROM scan_exclusion ORDER BY id")?;
+    let mut q = stmt.query([])?;
+    let mut path_entries = Vec::new();
+    let mut names = Vec::new();
+    while let Some(r) = q.next()? {
+        let (id, kind, entry, created_at): (i64, String, String, i64) =
+            (r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?);
+        if kind == "path" {
+            path_entries.push(serde_json::json!({
+                "id": id,
+                "path": paths.show(&entry, None),
+                "createdAt": created_at,
+            }));
+        } else {
+            names.push(serde_json::json!({ "id": id, "name": entry, "createdAt": created_at }));
+        }
+    }
+    let mut section = serde_json::json!({ "paths": path_entries, "nameCount": names.len() });
+    if let (true, Some(object)) = (paths.include_real, section.as_object_mut()) {
+        object.insert("names".to_owned(), names.into());
+    }
+    Ok(section)
 }
 
 fn job_states(conn: &rusqlite::Connection) -> Result<Vec<serde_json::Value>, IndexError> {

@@ -146,6 +146,7 @@ fn the_stated_sections_are_all_present() {
         "notes",
         "scanProblems",
         "jobStates",
+        "exclusions",
         "log",
     ] {
         assert!(

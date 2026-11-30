@@ -17993,10 +17993,10 @@
       "checks": [
         {
           "id": "AC-P4-56-22",
-          "status": "deferred",
+          "status": "automated",
           "runner": "cargo",
           "owner": "p4-56a",
-          "test": "exclusion_roundtrip::ac_p4_56_22",
+          "test": "exclusion_roundtrip::ac_p4_56_22_a_rebuild_restores_the_list_before_its_scan_and_the_bundle_carries_it",
           "assert": "The sidecar carries scan_exclusions and a rebuild restores it before any scan, so the rebuild's own scan indexes nothing covered; diag.bundle carries the list, anonymised by default."
         }
       ]
