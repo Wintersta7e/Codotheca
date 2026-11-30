@@ -1,4 +1,5 @@
-//! §56.4 and §56.6's commands: `exclusions.list`, `exclusions.addName`, `exclusions.addPath`.
+//! §56.4, §56.6 and §56.7's commands: `exclusions.list`, `exclusions.addName`,
+//! `exclusions.addPath`, `exclusions.remove`.
 //!
 //! An add runs under the command's index guard, in one transaction: validate → insert →
 //! `apply_coverage` → `purge_newly_covered` → build the reply → **swap → commit → on `Err` swap
@@ -6,6 +7,11 @@
 //! the list after its commit, never a list whose rows were rolled back. A preview runs the same
 //! steps in a transaction it rolls back and never swaps, so its two counts are the apply's by
 //! construction.
+//!
+//! A removal runs the same way — delete → `apply_coverage` → swap → commit → on `Err` swap back —
+//! and queues nothing: a copy it uncovers keeps `presence = 'unscanned'` and its purged facts
+//! stay NULL until an existing trigger reads it (page open, `CHECK AGAIN ↻`, focus, the daily
+//! pass) or the user's next scan does (GA26).
 
 use std::sync::Arc;
 
@@ -28,12 +34,12 @@ use crate::protocol::{
 };
 use crate::scan::skiplist::normalise;
 
-/// The commands this module answers. `exclusions.remove` is declared beside them and answered by
-/// the removal's own handler.
-pub const EXCLUSION_COMMANDS: [&str; 3] = [
+/// The commands this module answers.
+pub const EXCLUSION_COMMANDS: [&str; 4] = [
     "exclusions.list",
     "exclusions.addName",
     "exclusions.addPath",
+    "exclusions.remove",
 ];
 
 /// The longest name a filesystem gives one component, in bytes.
@@ -59,6 +65,18 @@ pub fn dispatch(
             }
             Err(failure) => return Some(Err(failure)),
         },
+        "exclusions.remove" => match parse_args::<RemoveArgs>(args.clone()) {
+            Ok(a) => match handle_remove(conn, gate, a.id) {
+                Ok(true) => Ok(Ok(Value::Object(serde_json::Map::new()))),
+                // A built-in has no row and so no id: an id no row holds names nothing.
+                Ok(false) => Ok(Err(CommandFailure::protocol(format!(
+                    "no exclusion has id {}",
+                    a.id.0
+                )))),
+                Err(e) => Err(e),
+            },
+            Err(failure) => return Some(Err(failure)),
+        },
         _ => return None,
     };
     Some(answer.unwrap_or_else(|e| Err(CommandFailure::internal(e.to_string()))))
@@ -73,6 +91,12 @@ fn encode<T: serde::Serialize>(value: &T) -> Result<Value, CommandFailure> {
 struct AddNameArgs {
     name: String,
     apply: bool,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
+struct RemoveArgs {
+    id: ExclusionId,
 }
 
 #[derive(serde::Deserialize)]
@@ -149,6 +173,38 @@ pub fn handle_add_path(
         Err((refusal, covered_by)) => return Ok(refused(refusal, covered_by)),
     };
     add(tx, gate, &candidate, true, now)
+}
+
+/// Remove the user's entry `id`, answering `false` and writing nothing when no row has the id.
+///
+/// Deletes its row, recomputes every copy's `excluded` against the list that remains, swaps that
+/// list in, commits, and swaps the old one back when the commit fails.
+///
+/// Nothing is queued and nothing is re-read: a copy the removal uncovers keeps its `unscanned`
+/// presence and the NULLs its add's purge wrote, until a read is asked for on an existing trigger
+/// (GA26).
+///
+/// # Errors
+/// Fails when SQLite refuses a read or a write, or the commit fails; the gate then holds the
+/// list it held before the call.
+pub fn handle_remove(
+    conn: &mut Connection,
+    gate: &ExclusionGate,
+    id: ExclusionId,
+) -> Result<bool, IndexError> {
+    let _marker = TxGuard::enter();
+    let tx = conn.transaction()?;
+    if tx.execute("DELETE FROM scan_exclusion WHERE id = ?1", [id.0])? == 0 {
+        return Ok(false);
+    }
+    let next = load_list(&tx)?;
+    let _uncovered: CoverageDelta = apply_coverage(&tx, &next)?;
+    let previous = gate.swap(Arc::new(next));
+    if let Err(e) = commit(tx) {
+        let _restored = gate.swap(previous);
+        return Err(e);
+    }
+    Ok(true)
 }
 
 /// One validated entry, keyed as its row will be.
@@ -379,7 +435,8 @@ thread_local! {
     static COMMIT_FAULT: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
-/// Testkit: the next exclusion add applied on this thread fails between its swap and its commit.
+/// Testkit: the next exclusion add applied, or removal, on this thread fails between its swap and
+/// its commit.
 #[cfg(feature = "testkit")]
 pub fn fail_next_commit() {
     COMMIT_FAULT.with(|armed| armed.set(true));

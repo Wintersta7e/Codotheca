@@ -17918,10 +17918,10 @@
       "checks": [
         {
           "id": "AC-P4-56-18",
-          "status": "deferred",
+          "status": "automated",
           "runner": "cargo",
           "owner": "p4-56a",
-          "test": "exclusion_remove::ac_p4_56_18",
+          "test": "exclusion_remove::ac_p4_56_18_a_removed_exclusion_returns_the_project_and_reads_nothing_until_a_trigger",
           "assert": "Removing the exclusion returns the project with excluded = 0, presence unscanned and purged facts not computed; the recording backend shows zero spawns until page open, CHECK AGAIN, focus, the daily pass or scan.start (GA26)."
         }
       ]

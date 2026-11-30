@@ -367,8 +367,8 @@ One row per criterion; the disposition is the weakest of its checks.
 
 | Disposition | Criteria | Checks |
 |---|---|---|
-| automated | 88 | 280 |
-| deferred | 221 | 448 |
+| automated | 89 | 281 |
+| deferred | 220 | 447 |
 | manual | 23 | 27 |
 | unmeasurable | 0 | 0 |
 | external | 0 | 0 |
@@ -698,7 +698,7 @@ One row per criterion; the disposition is the weakest of its checks.
 | P4-56-15 | deferred | mid-walk | `AC-P4-56-15` deferred, plan p4-56a — `exclusion_interleave::ac_p4_56_15` |
 | P4-56-16 | deferred | a fully excluded project leaves | `AC-P4-56-16` deferred, plan p4-56a — `exclusion_outcomes::ac_p4_56_16`<br>`AC-P4-56-16-page` deferred, plan p4-56a — `app/src/renderer/project/excludedPage.test.tsx::AC-P4-56-16` |
 | P4-56-17 | deferred | mixed copies | `AC-P4-56-17` deferred, plan p4-56a — `exclusion_outcomes::ac_p4_56_17` |
-| P4-56-18 | deferred | removal | `AC-P4-56-18` deferred, plan p4-56a — `exclusion_remove::ac_p4_56_18` |
+| P4-56-18 | automated | removal | `AC-P4-56-18` automated, runs now — `exclusion_remove::ac_p4_56_18_a_removed_exclusion_returns_the_project_and_reads_nothing_until_a_trigger` |
 | P4-56-19 | manual | path keys on both platforms | `AC-P4-56-19` automated, runs now — `exclusion_commands::ac_p4_56_19_a_non_utf8_path_entry_round_trips_and_covers_its_location`<br>`AC-P4-56-19-win` manual, gate `WINDOWS-NATIVE` |
 | P4-56-20 | automated | exclusion refusals | `AC-P4-56-20` automated, runs now — `exclusion_commands::ac_p4_56_20_each_refusal_answers_from_its_input` |
 | P4-56-21 | automated | preview equals apply | `AC-P4-56-21` automated, runs now — `exclusion_commands::ac_p4_56_21_a_preview_writes_nothing_and_counts_what_the_apply_does` |

@@ -104,9 +104,9 @@ pub enum Route {
     /// The `accounts.*` commands that reach the network, answered **without** the index guard
     /// (R75). Same carve-out as [`Route::Scan`], for the same reason.
     AccountsNet,
-    /// [p4-gaps] `crate::exclusion::commands::dispatch` — §56.4 and §56.6. An add writes, covers
-    /// and purges in one transaction and swaps the gate before its commit, so it runs under the
-    /// index guard like every other writer.
+    /// [p4-gaps] `crate::exclusion::commands::dispatch` — §56.4, §56.6 and §56.7. An add or a
+    /// removal writes and covers in one transaction and swaps the gate before its commit, so it
+    /// runs under the index guard like every other writer.
     Exclusions,
     /// In §2.4 and in the schema, with no module in any plan. The payload names the plan that
     /// owes it, so the diagnostic says who, not just that.
@@ -145,9 +145,9 @@ pub enum Route {
 ///
 /// [p4] §43.15's two arrived here with the schema and left with the handlers that answer them.
 ///
-/// [p4-gaps] §56.7's `exclusions.remove` arrived with its three siblings' schema and leaves with
+/// [p4-gaps] §56.7's `exclusions.remove` arrived with its three siblings' schema and left with
 /// the removal's handler.
-pub const UNOWNED_COMMANDS: [(&str, &str); 1] = [("exclusions.remove", "p4-56a Task 11")];
+pub const UNOWNED_COMMANDS: [(&str, &str); 0] = [];
 
 /// The wire name of a command into the generated enum.
 ///
@@ -280,13 +280,11 @@ pub const fn route(command: CommandName) -> Route {
         // [p4] §43.15's two, answered by `motivation`'s own arm, which takes the guard itself.
         CommandName::MotivationGet | CommandName::MotivationAcknowledge => Route::Motivation,
 
-        // [p4-gaps] §56.4/§56.6's list and two adds, under the index guard.
+        // [p4-gaps] §56.4/§56.6/§56.7's list, two adds and removal, under the index guard.
         CommandName::ExclusionsList
         | CommandName::ExclusionsAddName
-        | CommandName::ExclusionsAddPath => Route::Exclusions,
-
-        // [p4-gaps] §56.7's removal: declared with the other three, answered by its own task.
-        CommandName::ExclusionsRemove => Route::NoOwner("p4-56a Task 11"),
+        | CommandName::ExclusionsAddPath
+        | CommandName::ExclusionsRemove => Route::Exclusions,
     }
 }
 
