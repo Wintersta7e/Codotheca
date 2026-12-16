@@ -15,9 +15,11 @@ use std::sync::Arc;
 use codotheca_core::exclusion::commands::{dispatch, fail_next_commit};
 use codotheca_core::exclusion::gate::ExclusionGate;
 use codotheca_core::exclusion::list::{ExclusionList, PathEntry};
+#[cfg(unix)]
 use codotheca_core::exclusion::purge::{PurgeClass, PURGE_CLASSES};
 use codotheca_core::firstrun::{classify, roots, sources, FirstRunEnv};
 use codotheca_core::index::path::{native_platform, PathPlatform, StoredPath};
+#[cfg(unix)]
 use codotheca_core::index::sidecar::Entry;
 use codotheca_core::index::Index;
 use codotheca_core::protocol::{Bytes, RootProvenance, RootRefusal};
@@ -152,6 +154,7 @@ fn excluded(conn: &Connection, location: i64) -> bool {
     .unwrap()
 }
 
+#[cfg(unix)]
 fn refusal(reply: &Value) -> &str {
     reply["refusedBecause"].as_str().unwrap_or("none")
 }
@@ -217,6 +220,7 @@ fn ac_p4_56_20_each_refusal_answers_from_its_input() {
 }
 
 /// The row count of every table a purge class deletes from, and of the list itself.
+#[cfg(unix)]
 fn purged_counts(conn: &Connection) -> Vec<(&'static str, i64)> {
     let mut out: Vec<(&'static str, i64)> = PURGE_CLASSES
         .iter()
