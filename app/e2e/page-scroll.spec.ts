@@ -106,6 +106,13 @@ async function openPage(window: Page, name: string): Promise<void> {
   await expect(window.locator('[data-testid="cp-page"] h1')).toContainText(name, {
     timeout: 60_000,
   });
+  // The page enters squashed to a CRT line (`cp-crt-on`, scaleY from 0.004), and a squashed page
+  // has nothing to scroll: read in its first frame, the document was exactly the window's height.
+  await window
+    .locator('[data-testid="cp-page"]')
+    .evaluate((page) =>
+      Promise.all(page.getAnimations().map((a) => a.finished)).then(() => undefined),
+    );
 }
 
 test('a project page opens at its top, whatever the last page was scrolled to', async () => {
