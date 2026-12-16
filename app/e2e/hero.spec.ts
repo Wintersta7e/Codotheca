@@ -1,12 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import * as path from 'node:path';
 
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
 
 import { launchApp } from './launchApp.js';
 import { FIXTURE_GIT_ENV, homeEnv } from './isolatedHome.js';
+import { removeTempDirs, tempDir } from './tempDir.js';
 
 // Playwright transpiles specs to CommonJS, so `__dirname` is correct here and `import.meta` is
 // not — the opposite of every vitest file in this repo.
@@ -31,7 +31,7 @@ const EMAIL = 'e2e@example.invalid';
 
 /** One repository and no remote. No real project; nothing on the network is reached. */
 function seedHome(): string {
-  const home = mkdtempSync(path.join(tmpdir(), 'codotheca-hero-'));
+  const home = tempDir('codotheca-hero-');
   writeFileSync(
     path.join(home, '.gitconfig'),
     `[user]\n\tname = E2E\n\temail = ${EMAIL}\n`,
@@ -78,6 +78,8 @@ async function keepEvidence(window: Page, userData: string): Promise<void> {
   else console.warn(`no shell log at ${log}`);
 }
 
+test.afterAll(removeTempDirs);
+
 test('the project page hero keeps its 268×402 box, and its plate fills it', async () => {
   test.skip(
     !existsSync(coreBinary),
@@ -86,7 +88,7 @@ test('the project page hero keeps its 268×402 box, and its plate fills it', asy
   test.setTimeout(240_000);
 
   const home = seedHome();
-  const userData = mkdtempSync(path.join(tmpdir(), 'codotheca-hero-data-'));
+  const userData = tempDir('codotheca-hero-data-');
   const app = await launch(home, userData);
   try {
     const window = await app.firstWindow();

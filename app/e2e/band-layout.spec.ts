@@ -1,5 +1,4 @@
-import { existsSync, mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync } from 'node:fs';
 import * as path from 'node:path';
 
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
@@ -13,6 +12,7 @@ import {
   openWindow,
   seedHome,
 } from './ledgerFixture.js';
+import { removeTempDirs, tempDir } from './tempDir.js';
 import { TOP_BAR_FLOOR_PX } from '../src/renderer/shelf/TopBar.js';
 import { SHED_WIDTHS } from '../src/renderer/shelf/useShedLevel.js';
 
@@ -442,6 +442,8 @@ function measureTerms(window: Page): Promise<TermsMeasure | null> {
   });
 }
 
+test.afterAll(removeTempDirs);
+
 test.describe.serial('the band, Profile and the reveal, laid out', () => {
   test.skip(!existsSync(coreBinary), NO_CORE);
 
@@ -461,7 +463,7 @@ test.describe.serial('the band, Profile and the reveal, laid out', () => {
     REPOS.forEach((repo, index) => {
       commitBackdated(home, repo, 40 + index * 70);
     });
-    userData = mkdtempSync(path.join(tmpdir(), 'codotheca-layout-'));
+    userData = tempDir('codotheca-layout-');
     app = await launch(home, userData);
     window = await openWindow(app);
     await window.waitForSelector('.cdt-fr-view--roots', { timeout: 60_000 });

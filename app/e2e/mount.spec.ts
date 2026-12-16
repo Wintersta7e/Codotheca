@@ -1,10 +1,10 @@
-import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, writeFileSync } from 'node:fs';
 import * as path from 'node:path';
 
 import { expect, test, type ElectronApplication } from '@playwright/test';
 
 import { launchApp } from './launchApp.js';
+import { removeTempDirs, tempDir } from './tempDir.js';
 
 import { TOP_BAR_FLOOR_PX } from '../src/renderer/shelf/TopBar.js';
 
@@ -37,13 +37,15 @@ const coreBinary = path.join(
 async function launch(): Promise<ElectronApplication> {
   // A fresh userData every run: first run is exactly what this is looking at, and a directory
   // carrying yesterday's index would paint the shelf instead.
-  const userData = mkdtempSync(path.join(tmpdir(), 'codotheca-mount-'));
+  const userData = tempDir('codotheca-mount-');
   return launchApp({
     args: ['.', `--user-data-dir=${userData}`],
     cwd: appDir,
     env: { ...process.env, CODOTHECA_DATA_DIR: userData },
   });
 }
+
+test.afterAll(removeTempDirs);
 
 // Playwright rejects a non-destructured first argument outright, so the empty pattern is the
 // only way to reach `testInfo`.

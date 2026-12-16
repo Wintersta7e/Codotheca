@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { PACKED_LICENCE_FILES, packedLicenceFailures, readAsarFile } from './lib/asar.mjs';
+import { tempDir } from './lib/temp-dir.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -32,7 +32,7 @@ function writeAsar(entries) {
   const outer = Buffer.alloc(8);
   outer.writeUInt32LE(4, 0);
   outer.writeUInt32LE(inner.length, 4);
-  const path = join(mkdtempSync(join(tmpdir(), 'asar-')), 'app.asar');
+  const path = join(tempDir('asar-'), 'app.asar');
   writeFileSync(path, Buffer.concat([outer, inner, ...bodies]));
   return path;
 }

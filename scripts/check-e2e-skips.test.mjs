@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, statSync, utimesSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readdirSync, statSync, utimesSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { tempDir } from './lib/temp-dir.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const checker = join(root, 'scripts', 'check-e2e-skips.mjs');
@@ -21,7 +21,7 @@ function run(reportPath) {
 }
 
 function reportWith(specs) {
-  const dir = mkdtempSync(join(tmpdir(), 'e2e-skips-'));
+  const dir = tempDir('e2e-skips-');
   const path = join(dir, 'report.json');
   writeFileSync(path, JSON.stringify({ suites: [{ specs }] }));
   return path;
@@ -80,7 +80,7 @@ test('a report holding no specs at all is refused', () => {
 });
 
 test('a missing report is refused rather than treated as a clean run', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'e2e-skips-'));
+  const dir = tempDir('e2e-skips-');
   const { status, stderr } = run(join(dir, 'absent.json'));
   assert.equal(status, 2);
   assert.match(stderr, /the suite did not run/u);

@@ -1,12 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import * as path from 'node:path';
 
 import { type ElectronApplication, type Page } from '@playwright/test';
 
 import { launchApp } from './launchApp.js';
 import { FIXTURE_GIT_ENV, homeEnv } from './isolatedHome.js';
+import { tempDir } from './tempDir.js';
 
 /**
  * A real ledger for the motivation specs: a home of real repositories carrying back-dated
@@ -48,7 +48,7 @@ function git(dir: string, args: readonly string[], env: Record<string, string> =
 
 /** A home holding §10.1a's `src` convention, `repos` real repositories and their `.gitconfig`. */
 export function seedHome(repos: readonly string[]): string {
-  const home = mkdtempSync(path.join(tmpdir(), 'codotheca-home-'));
+  const home = tempDir('codotheca-home-');
   writeFileSync(
     path.join(home, '.gitconfig'),
     `[user]\n\tname = E2E\n\temail = ${EMAIL}\n`,

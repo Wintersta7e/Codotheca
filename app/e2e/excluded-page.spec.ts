@@ -1,12 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import * as path from 'node:path';
 
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
 
 import { launchApp } from './launchApp.js';
 import { FIXTURE_GIT_ENV, homeEnv } from './isolatedHome.js';
+import { removeTempDirs, tempDir } from './tempDir.js';
 
 // Playwright transpiles specs to CommonJS, so `__dirname` is correct here and `import.meta` is not.
 const appDir = path.resolve(__dirname, '..');
@@ -32,7 +32,7 @@ const KEPT = 'alpha';
 const EXCLUDED = 'beta';
 
 function seedHome(): string {
-  const home = mkdtempSync(path.join(tmpdir(), 'codotheca-excluded-'));
+  const home = tempDir('codotheca-excluded-');
   writeFileSync(
     path.join(home, '.gitconfig'),
     `[user]\n\tname = E2E\n\temail = ${EMAIL}\n`,
@@ -60,7 +60,7 @@ function seedHome(): string {
 }
 
 function launch(home: string): Promise<ElectronApplication> {
-  const userData = mkdtempSync(path.join(tmpdir(), 'codotheca-excluded-data-'));
+  const userData = tempDir('codotheca-excluded-data-');
   return launchApp({
     args: ['.', `--user-data-dir=${userData}`],
     cwd: appDir,
@@ -92,6 +92,8 @@ async function backToShelf(window: Page): Promise<void> {
   await window.keyboard.press('Escape');
   await expect(window.locator('[data-testid="cp-page"]')).toHaveCount(0, { timeout: 10_000 });
 }
+
+test.afterAll(removeTempDirs);
 
 test('GA20 an excluded project opens a page with no condition panel while a kept one draws it', async () => {
   test.skip(

@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import {
@@ -9,9 +8,10 @@ import {
   reachableCrates,
   renderNotices,
 } from './third-party-notices.mjs';
+import { tempDir } from './lib/temp-dir.mjs';
 
 function crateDir(name, licence) {
-  const dir = mkdtempSync(join(tmpdir(), `crate-${name}-`));
+  const dir = tempDir(`crate-${name}-`);
   writeFileSync(join(dir, 'Cargo.toml'), '');
   if (licence !== undefined) writeFileSync(join(dir, 'LICENSE-MIT'), licence);
   return join(dir, 'Cargo.toml');
@@ -75,7 +75,7 @@ test('AC-P4-50-3 the notices name every bundled npm package and electron', () =>
   });
   assert.deepEqual(names, ['electron', 'markdown-it', 'mdurl']);
 
-  const modules = mkdtempSync(join(tmpdir(), 'modules-'));
+  const modules = tempDir('modules-');
   mkdirSync(join(modules, 'mdurl'));
   writeFileSync(join(modules, 'mdurl', 'package.json'), '{"version":"2.1.0","license":"MIT"}');
   writeFileSync(join(modules, 'mdurl', 'LICENSE'), 'mdurl licence');

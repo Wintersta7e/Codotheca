@@ -5,13 +5,13 @@
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import yaml from 'js-yaml';
 import { checkVersion, declarationSites } from './check-version.mjs';
+import { tempDir } from './lib/temp-dir.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const text = readFileSync(join(root, '.github', 'workflows', 'release.yml'), 'utf8');
@@ -213,14 +213,14 @@ function runGuard(dir) {
 
 test('AC-P4-48-26 no updater: the metadata guard fails a draft carrying latest*.yml or a blockmap', () => {
   for (const name of ['latest.yml', 'Codotheca Setup 0.9.0.exe.blockmap']) {
-    const dir = mkdtempSync(join(tmpdir(), 'update-metadata-'));
+    const dir = tempDir('update-metadata-');
     writeFileSync(join(dir, name), 'x');
     writeFileSync(join(dir, 'Codotheca-0.9.0.AppImage'), 'an artifact');
     const { status, stdout } = runGuard(dir);
     assert.equal(status, 1, `${name} is update metadata`);
     assert.match(stdout, /^update metadata files: 1$/mu);
   }
-  const clean = mkdtempSync(join(tmpdir(), 'update-metadata-clean-'));
+  const clean = tempDir('update-metadata-clean-');
   writeFileSync(join(clean, 'Codotheca-0.9.0.AppImage'), 'an artifact');
   const { status, stdout } = runGuard(clean);
   assert.equal(status, 0, stdout);

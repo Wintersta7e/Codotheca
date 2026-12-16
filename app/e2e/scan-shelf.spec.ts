@@ -1,12 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import * as path from 'node:path';
 
 import { expect, test, type ElectronApplication } from '@playwright/test';
 
 import { launchApp } from './launchApp.js';
 import { FIXTURE_GIT_ENV, homeEnv } from './isolatedHome.js';
+import { removeTempDirs, tempDir } from './tempDir.js';
 
 // Playwright transpiles specs to CommonJS, so `__dirname` is correct here and `import.meta` is
 // not — the opposite of every vitest file in this repo.
@@ -48,7 +48,7 @@ const EMAIL = 'e2e@example.invalid';
  * exercises the whole chain.
  */
 function seedHome(): string {
-  const home = mkdtempSync(path.join(tmpdir(), 'codotheca-home-'));
+  const home = tempDir('codotheca-home-');
   writeFileSync(
     path.join(home, '.gitconfig'),
     `[user]\n\tname = E2E\n\temail = ${EMAIL}\n`,
@@ -75,7 +75,7 @@ function seedHome(): string {
 }
 
 function launch(home: string): Promise<ElectronApplication> {
-  const userData = mkdtempSync(path.join(tmpdir(), 'codotheca-scan-'));
+  const userData = tempDir('codotheca-scan-');
   return launchApp({
     args: ['.', `--user-data-dir=${userData}`],
     cwd: appDir,
@@ -84,6 +84,8 @@ function launch(home: string): Promise<ElectronApplication> {
     env: { ...process.env, ...homeEnv(home), CODOTHECA_DATA_DIR: userData },
   });
 }
+
+test.afterAll(removeTempDirs);
 
 test('a scan populates the shelf without a relaunch', async () => {
   test.skip(

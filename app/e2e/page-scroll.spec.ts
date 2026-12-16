@@ -1,12 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import * as path from 'node:path';
 
 import { expect, test, type ElectronApplication, type Page } from '@playwright/test';
 
 import { launchApp } from './launchApp.js';
 import { FIXTURE_GIT_ENV, homeEnv } from './isolatedHome.js';
+import { removeTempDirs, tempDir } from './tempDir.js';
 
 // Playwright transpiles specs to CommonJS, so `__dirname` is correct here and `import.meta` is not.
 const appDir = path.resolve(__dirname, '..');
@@ -29,7 +29,7 @@ const EMAIL = 'e2e@example.invalid';
 const NAMES = ['alpha', 'beta'] as const;
 
 function seedHome(): string {
-  const home = mkdtempSync(path.join(tmpdir(), 'codotheca-scroll-'));
+  const home = tempDir('codotheca-scroll-');
   writeFileSync(
     path.join(home, '.gitconfig'),
     `[user]\n\tname = E2E\n\temail = ${EMAIL}\n`,
@@ -67,7 +67,7 @@ function seedHome(): string {
 }
 
 function launch(home: string): Promise<ElectronApplication> {
-  const userData = mkdtempSync(path.join(tmpdir(), 'codotheca-scroll-data-'));
+  const userData = tempDir('codotheca-scroll-data-');
   return launchApp({
     args: ['.', `--user-data-dir=${userData}`],
     cwd: appDir,
@@ -114,6 +114,8 @@ async function openPage(window: Page, name: string): Promise<void> {
       Promise.all(page.getAnimations().map((a) => a.finished)).then(() => undefined),
     );
 }
+
+test.afterAll(removeTempDirs);
 
 test('a project page opens at its top, whatever the last page was scrolled to', async () => {
   test.skip(

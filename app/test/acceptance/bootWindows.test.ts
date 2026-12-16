@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -13,6 +13,7 @@ import {
   parseBootFile,
 } from '../../src/shared/bootFile';
 import type { BootFile } from '../../src/shared/bootFile';
+import { tempDir } from '../tempDir';
 
 /**
  * Criterion 57's automated half: `boot.json`, the override order and the paint-failure force.
@@ -74,7 +75,7 @@ test('AC-57 boot.json falls back to auto and an empty shelf, never to an error w
   const missing = join(tmpdir(), 'codotheca-boot-does-not-exist', String(Date.now()));
   expect(readBootFile(missing)).toEqual(DEFAULT_BOOT_FILE);
 
-  const dir = mkdtempSync(join(tmpdir(), 'codotheca-boot-'));
+  const dir = tempDir('codotheca-boot-');
   writeFileSync(join(dir, BOOT_FILE_NAME), '{not json', 'utf8');
   expect(readBootFile(dir)).toEqual(DEFAULT_BOOT_FILE);
 

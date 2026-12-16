@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { highestGlibc, readFloor } from './check-glibc-floor.mjs';
+import { tempDir } from './lib/temp-dir.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const checker = join(root, 'scripts', 'check-glibc-floor.mjs');
@@ -36,7 +36,7 @@ const ELF_MAGIC = Buffer.from([0x7f, 0x45, 0x4c, 0x46]);
 
 /** A directory holding two files that begin like an ELF and one that does not. */
 function fakePack() {
-  const dir = mkdtempSync(join(tmpdir(), 'glibc-floor-'));
+  const dir = tempDir('glibc-floor-');
   mkdirSync(join(dir, 'resources', 'core'), { recursive: true });
   writeFileSync(join(dir, 'app'), Buffer.concat([ELF_MAGIC, Buffer.from('rest of a shell')]));
   writeFileSync(
@@ -76,7 +76,7 @@ test('AC-P4-48-10 the highest non-weak GLIBC need is reported and a weak one is 
 });
 
 test('AC-P4-48-10 zero binaries read fails', () => {
-  const empty = mkdtempSync(join(tmpdir(), 'glibc-floor-empty-'));
+  const empty = tempDir('glibc-floor-empty-');
   const { binaries, problems } = readFloor({ dirs: [empty], runReadelf: () => SAMPLE });
   assert.equal(binaries.length, 0);
   assert.ok(
@@ -121,7 +121,7 @@ test('AC-P4-48-10 a real ELF is read', (t) => {
     t.skip(`not run: needs Linux, readelf and ${real} (platform ${process.platform})`);
     return;
   }
-  const dir = mkdtempSync(join(tmpdir(), 'glibc-floor-real-'));
+  const dir = tempDir('glibc-floor-real-');
   copyFileSync(real, join(dir, 'true'));
   const { binaries, problems } = readFloor({ dirs: [dir] });
   assert.deepEqual(problems, []);

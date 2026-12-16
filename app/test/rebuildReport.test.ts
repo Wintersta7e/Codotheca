@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ackRebuildReport, readRebuildReport } from '../src/main/rebuildReport';
 import { REBUILD_REPORT_FIELDS, REBUILD_REPORT_FILE } from '../src/shared/rebuildReport';
+import { tempDir } from './tempDir';
 
 function dir(): string {
-  return mkdtempSync(join(tmpdir(), 'codotheca-'));
+  return tempDir('codotheca-');
 }
 
 // The bytes a rebuild that restored from a sidecar writes.

@@ -1,7 +1,5 @@
-import * as fs from 'node:fs';
-import * as os from 'node:os';
-import * as path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { tempDir } from '../../test/tempDir';
 import { type RollingLog, openRollingLog } from './core/log';
 import type { CoreStatus } from './core/supervisor';
 import { type JoinStep, type StartupDeps, type StartupSupervisor, runStartup } from './startup';
@@ -31,7 +29,7 @@ interface Rig {
 }
 
 function rig(over: Partial<StartupDeps> = {}): Rig {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'codotheca-start-'));
+  const dir = tempDir('codotheca-start-');
   const log = openRollingLog({ dir, maxBytes: 1_000_000, keep: 1, level: 'debug' });
   const sup = new FakeSupervisor();
   const order: string[] = [];
@@ -77,7 +75,6 @@ function rig(over: Partial<StartupDeps> = {}): Rig {
 
 function done(r: Rig): void {
   r.log.close();
-  fs.rmSync(r.dir, { recursive: true, force: true });
 }
 
 describe('startup', () => {

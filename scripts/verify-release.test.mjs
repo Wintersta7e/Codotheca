@@ -1,16 +1,16 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 import { verifyRelease } from './verify-release.mjs';
+import { tempDir } from './lib/temp-dir.mjs';
 
 const REPO = 'example-owner/example-repo';
 
 /** A downloaded draft: two artifacts and the `SHA256SUMS` the draft job writes beside them. */
 function draft(files = { 'app-0.9.0.AppImage': 'an appimage', 'app-0.9.0.exe': 'an installer' }) {
-  const dir = mkdtempSync(join(tmpdir(), 'verify-release-'));
+  const dir = tempDir('verify-release-');
   const lines = [];
   for (const [name, body] of Object.entries(files)) {
     writeFileSync(join(dir, name), body);
@@ -65,7 +65,7 @@ test('AC-P4-48-2 one changed byte fails, naming the file', async () => {
 });
 
 test('AC-P4-48-2 no SHA256SUMS fails', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'verify-release-'));
+  const dir = tempDir('verify-release-');
   writeFileSync(join(dir, 'app-0.9.0.exe'), 'an installer');
   const result = await verifyRelease({ dir, repo: REPO, runGh: gh().run });
   assert.ok(

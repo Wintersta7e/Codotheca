@@ -1,6 +1,4 @@
-import { existsSync, mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import * as path from 'node:path';
+import { existsSync } from 'node:fs';
 
 import { expect, test, type ElectronApplication, type Locator, type Page } from '@playwright/test';
 
@@ -13,6 +11,7 @@ import {
   openWindow,
   seedHome,
 } from './ledgerFixture.js';
+import { removeTempDirs, tempDir } from './tempDir.js';
 
 /**
  * §43's production path in the real app over a release core: every rise here is a real ledger
@@ -124,6 +123,8 @@ async function riseThroughScans(window: Page, home: string, nextDay: { n: number
   throw new Error(`no rise line after ${String(MAX_SCANS)} scans`);
 }
 
+test.afterAll(removeTempDirs);
+
 test.describe.serial('the band over a real ledger', () => {
   test.skip(!existsSync(coreBinary), NO_CORE);
 
@@ -144,7 +145,7 @@ test.describe.serial('the band over a real ledger', () => {
   test.beforeAll(async () => {
     test.setTimeout(300_000);
     home = seedHome(REPOS);
-    userData = mkdtempSync(path.join(tmpdir(), 'codotheca-motivation-'));
+    userData = tempDir('codotheca-motivation-');
     app = await launch(home, userData);
     window = await openWindow(app);
     await firstRun(window, home, REPOS.length);
@@ -522,7 +523,7 @@ test('AC-P4-43-13-app a new install quit while scanning relaunches to the shelf 
   test.setTimeout(400_000);
   const repos = ['one', 'two', 'three'];
   const home = seedHome(repos);
-  const userData = mkdtempSync(path.join(tmpdir(), 'codotheca-arrival-'));
+  const userData = tempDir('codotheca-arrival-');
 
   const first = await launch(home, userData);
   try {

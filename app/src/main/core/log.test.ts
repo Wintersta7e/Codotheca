@@ -1,13 +1,13 @@
 import * as fs from 'node:fs';
-import * as os from 'node:os';
 import * as path from 'node:path';
 import { PassThrough } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { tempDir } from '../../../test/tempDir';
 import { type LogLevel, drainStderr, openRollingLog } from './log';
 
 function tmp(tag: string): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), `codotheca-${tag}-`));
+  return tempDir(`codotheca-${tag}-`);
 }
 
 describe('rolling log', () => {
@@ -18,7 +18,6 @@ describe('rolling log', () => {
     log.close();
     expect(fs.existsSync(path.join(dir, 'codotheca.log'))).toBe(true);
     expect(fs.existsSync(path.join(dir, 'codotheca.log.1'))).toBe(true);
-    fs.rmSync(dir, { recursive: true, force: true });
   });
 
   it('drops a level below the threshold', () => {
@@ -30,7 +29,6 @@ describe('rolling log', () => {
     const body = fs.readFileSync(path.join(dir, 'codotheca.log'), 'utf8');
     expect(body).not.toContain('noise');
     expect(body).toContain('signal');
-    fs.rmSync(dir, { recursive: true, force: true });
   });
 
   it('joins a panic split across two stderr chunks into one line, tagged core', async () => {
@@ -44,7 +42,6 @@ describe('rolling log', () => {
     log.close();
     const body = fs.readFileSync(path.join(dir, 'codotheca.log'), 'utf8');
     expect(body).toContain("core thread 'main' panicked");
-    fs.rmSync(dir, { recursive: true, force: true });
   });
 });
 

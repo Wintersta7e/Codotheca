@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -14,9 +13,10 @@ import {
   SIDECAR_REPORT_FIELDS,
   SIDECAR_STATES,
 } from '../src/shared/startupFailure';
+import { tempDir } from './tempDir';
 
 function dir(): string {
-  return mkdtempSync(join(tmpdir(), 'codotheca-'));
+  return tempDir('codotheca-');
 }
 
 describe('the fatal-index report', () => {

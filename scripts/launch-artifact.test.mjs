@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { launch } from './launch-artifact.mjs';
+import { tempDir } from './lib/temp-dir.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const cli = join(root, 'scripts', 'launch-artifact.mjs');
@@ -36,7 +36,7 @@ process.on('SIGTERM', () => {
 setInterval(() => undefined, 1000);
 `;
 
-const fakeDir = mkdtempSync(join(tmpdir(), 'launch-fake-'));
+const fakeDir = tempDir('launch-fake-');
 const fake = join(fakeDir, 'fake-app.mjs');
 writeFileSync(fake, FAKE);
 
@@ -47,7 +47,7 @@ function start(mode, over = {}) {
     kind: 'appimage',
     exe: process.execPath,
     args: [fake],
-    dataDir: mkdtempSync(join(tmpdir(), 'launch-data-')),
+    dataDir: tempDir('launch-data-'),
     env: { FAKE_MODE: mode },
     ...fast,
     ...over,
@@ -90,7 +90,7 @@ test('AC-P4-50-7 a quit that dies of a signal or exits non-zero is not clean', a
 
 test('AC-P4-48-3 with no data directory given, the one the app wrote is found', async (t) => {
   if (skipReason !== null) return t.skip(skipReason);
-  const parent = mkdtempSync(join(tmpdir(), 'launch-default-'));
+  const parent = tempDir('launch-default-');
   const result = await start('ok', {
     dataDir: null,
     defaultDataDirParent: parent,
@@ -113,7 +113,7 @@ function runCli(args) {
 }
 
 test('AC-P4-48-3 a ledger with zero launches fails the count step', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'launch-ledger-'));
+  const dir = tempDir('launch-ledger-');
   const ledger = join(dir, 'launches.jsonl');
   writeFileSync(ledger, '');
   const empty = runCli(['--count-ledger', ledger]);

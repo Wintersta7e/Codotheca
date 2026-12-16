@@ -712,8 +712,9 @@ mod platform {
         }
         #[cfg(feature = "testkit")]
         {
-            let path = std::env::temp_dir()
-                .join(format!("codotheca-credential-test-{}", std::process::id()));
+            // One shared directory, not one per process: nonce files are created exclusively
+            // under unique names, and a per-process name left one directory behind every run.
+            let path = std::env::temp_dir().join("codotheca-credential-test");
             std::fs::create_dir_all(&path)?;
             Ok(path)
         }

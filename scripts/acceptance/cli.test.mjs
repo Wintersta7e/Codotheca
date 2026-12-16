@@ -1,14 +1,15 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import { changedFiles, collectResults, gradedCommit } from '../acceptance.mjs';
+import { tempDir } from '../lib/temp-dir.mjs';
 
 test('collectResults reads every runner file in the directory', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'codotheca-acceptance-'));
+  const dir = tempDir('codotheca-acceptance-');
   writeFileSync(join(dir, 'cargo.txt'), 'test r::ac_14_a ... ok\n');
   writeFileSync(
     join(dir, 'vitest.json'),
@@ -42,7 +43,7 @@ test('collectResults reads every runner file in the directory', () => {
 });
 
 test('collectResults on an empty directory returns nothing rather than throwing', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'codotheca-acceptance-'));
+  const dir = tempDir('codotheca-acceptance-');
   assert.deepEqual(collectResults(dir), []);
 });
 
@@ -55,7 +56,7 @@ test('collectResults on a directory that does not exist returns nothing', () => 
 test('gradedCommit reads the commit this checkout grades', () => {
   const root = fileURLToPath(new URL('../..', import.meta.url));
   assert.match(String(gradedCommit(root)), /^[0-9a-f]{40}$/u);
-  assert.equal(gradedCommit(mkdtempSync(join(tmpdir(), 'codotheca-no-git-'))), null);
+  assert.equal(gradedCommit(tempDir('codotheca-no-git-')), null);
 });
 
 test('changedFiles is the diff between two commits, and null for a commit this clone lacks', () => {

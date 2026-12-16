@@ -1,11 +1,11 @@
 import { execFile } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync } from 'node:fs';
 import * as path from 'node:path';
 
 import { expect, test } from '@playwright/test';
 
 import { launchApp, OFFSCREEN_ARGS } from './launchApp.js';
+import { removeTempDirs, tempDir } from './tempDir.js';
 
 // Playwright transpiles specs to CommonJS, so `import.meta` is not available here.
 const appDir = path.resolve(__dirname, '..');
@@ -42,9 +42,11 @@ function quitSteps(dataDir: string): string[] {
     });
 }
 
+test.afterAll(removeTempDirs);
+
 test('closing the window quits the app and every quit step succeeds', async () => {
   test.skip(!existsSync(coreBinary), NO_CORE);
-  const userData = mkdtempSync(path.join(tmpdir(), 'codotheca-quit-'));
+  const userData = tempDir('codotheca-quit-');
   const app = await launchApp({
     args: ['.', `--user-data-dir=${userData}`],
     cwd: appDir,
@@ -66,8 +68,8 @@ test('closing the window quits the app and every quit step succeeds', async () =
 test('AC-P4-50-7 the release launch script asks the real app to quit, and it does', async () => {
   test.skip(!existsSync(coreBinary), NO_CORE);
   test.setTimeout(180_000);
-  const dataDir = mkdtempSync(path.join(tmpdir(), 'codotheca-launch-'));
-  const userData = mkdtempSync(path.join(tmpdir(), 'codotheca-launch-profile-'));
+  const dataDir = tempDir('codotheca-launch-');
+  const userData = tempDir('codotheca-launch-profile-');
   const kind = process.platform === 'win32' ? 'nsis' : 'deb';
   // A hosted Linux runner restricts user namespaces, and the development Electron's
   // `chrome-sandbox` is not root-owned, so Chromium aborts before the app starts. What is under

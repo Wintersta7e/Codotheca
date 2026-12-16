@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +11,7 @@ import {
   mirrorProblems,
   providerCensus,
 } from './check-egress-census.mjs';
+import { tempDir } from './lib/temp-dir.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => readFileSync(join(root, file), 'utf8');
@@ -99,7 +99,7 @@ test('AC-P4-48-6 an HttpRequest in an unclassified file fails', () => {
 });
 
 test('AC-P4-48-6 an empty tree fails', () => {
-  const empty = mkdtempSync(join(tmpdir(), 'egress-census-'));
+  const empty = tempDir('egress-census-');
   const census = deriveCensus(empty);
   console.log(`scanned: ${String(census.scanned)}; problems: ${String(census.problems.length)}`);
   assert.equal(census.scanned, 0);

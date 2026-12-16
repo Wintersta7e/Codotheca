@@ -1,12 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import * as path from 'node:path';
 
 import { expect, test, type Page } from '@playwright/test';
 
 import { launchApp } from './launchApp.js';
 import { FIXTURE_GIT_ENV, homeEnv } from './isolatedHome.js';
+import { removeTempDirs, tempDir } from './tempDir.js';
 
 // Playwright transpiles specs to CommonJS, so `__dirname` is correct here and `import.meta` is
 // not — the opposite of every vitest file in this repo.
@@ -32,7 +32,7 @@ const EMAIL = 'e2e@example.invalid';
 
 /** Two repositories and no remote. No real project; nothing on the network is reached. */
 function seedHome(): string {
-  const home = mkdtempSync(path.join(tmpdir(), 'codotheca-labels-'));
+  const home = tempDir('codotheca-labels-');
   writeFileSync(
     path.join(home, '.gitconfig'),
     `[user]\n\tname = E2E\n\temail = ${EMAIL}\n`,
@@ -95,6 +95,8 @@ function pairs(window: Page): Promise<readonly Pair[]> {
   });
 }
 
+test.afterAll(removeTempDirs);
+
 test('the shelf’s labels stand apart from the captions beside them', async () => {
   test.skip(
     !existsSync(coreBinary),
@@ -103,7 +105,7 @@ test('the shelf’s labels stand apart from the captions beside them', async () 
   test.setTimeout(240_000);
 
   const home = seedHome();
-  const userData = mkdtempSync(path.join(tmpdir(), 'codotheca-labels-data-'));
+  const userData = tempDir('codotheca-labels-data-');
   const app = await launchApp({
     args: ['.', `--user-data-dir=${userData}`],
     cwd: appDir,

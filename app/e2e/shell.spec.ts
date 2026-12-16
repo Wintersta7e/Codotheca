@@ -1,11 +1,11 @@
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { copyFileSync, existsSync, writeFileSync } from 'node:fs';
 import * as path from 'node:path';
 
 import { expect, test, type ElectronApplication } from '@playwright/test';
 
 import { launchApp } from './launchApp.js';
+import { removeTempDirs, tempDir } from './tempDir.js';
 
 // Playwright transpiles specs to CommonJS, so `import.meta` is not available here.
 const appDir = path.resolve(__dirname, '..');
@@ -57,6 +57,8 @@ async function closeWithin(app: ElectronApplication, userData: string): Promise<
   throw new Error(`app.close() did not return within ${String(CLOSE_BOUND_MS)} ms`);
 }
 
+test.afterAll(removeTempDirs);
+
 test('the shell opens exactly one window and the renderer sees no Node', async () => {
   // A fresh userData and data directory, for the same reason `mount.spec.ts` takes one and for a
   // sharper one: without it this launches the **real** app against the developer's own profile,
@@ -64,7 +66,7 @@ test('the shell opens exactly one window and the renderer sees no Node', async (
   // this suite carried a machine's live index from schema 7 to 8, after which a build without the
   // newer migration refuses to open it — correctly, by §14. A test may not write to the data
   // directory a person's library lives in.
-  const userData = mkdtempSync(path.join(tmpdir(), 'codotheca-shell-'));
+  const userData = tempDir('codotheca-shell-');
   const started = Date.now();
   const step = (name: string): void => {
     console.warn(`shell.spec +${String(Date.now() - started)} ms: ${name}`);

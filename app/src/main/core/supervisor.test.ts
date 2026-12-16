@@ -1,8 +1,6 @@
-import * as fs from 'node:fs';
-import * as os from 'node:os';
-import * as path from 'node:path';
 import { PassThrough } from 'node:stream';
 import { describe, expect, it } from 'vitest';
+import { tempDir } from '../../../test/tempDir';
 import { PROTOCOL_VERSION } from '../../generated/protocol';
 import { EXIT_INDEX_FATAL } from '../startupFailure';
 import { encodeFrame } from './frame';
@@ -65,7 +63,7 @@ class FakeChild implements CoreChild {
 }
 
 function harness(): Harness {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'codotheca-sup-'));
+  const dir = tempDir('codotheca-sup-');
   const log: RollingLog = openRollingLog({ dir, maxBytes: 1_000_000, keep: 1, level: 'debug' });
   const children: FakeChild[] = [];
   const argvs: CoreArgv[] = [];
@@ -103,7 +101,6 @@ function harness(): Harness {
     },
     cleanup: () => {
       log.close();
-      fs.rmSync(dir, { recursive: true, force: true });
     },
   };
 }

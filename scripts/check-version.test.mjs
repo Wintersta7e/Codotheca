@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { checkVersion, declarationSites } from './check-version.mjs';
+import { tempDir } from './lib/temp-dir.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const checker = join(root, 'scripts', 'check-version.mjs');
@@ -38,7 +38,7 @@ function expectedSiteCount() {
  * still carries the fixture's value and shows up as a count the test can see.
  */
 function fixtureRoot(version) {
-  const dir = mkdtempSync(join(tmpdir(), 'check-version-'));
+  const dir = tempDir('check-version-');
   git(dir, 'init', '-q');
   const files = trackedManifests();
   for (const file of files) {
@@ -114,7 +114,7 @@ test('AC-P4-48-1 one disagreeing lock site fails and is named', () => {
 });
 
 test('AC-P4-48-1 zero sites read fails', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'check-version-empty-'));
+  const dir = tempDir('check-version-empty-');
   git(dir, 'init', '-q');
   const result = checkVersion({ root: dir, tag: null });
   assert.equal(result.sites.length, 0);

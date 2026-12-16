@@ -1,11 +1,11 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import * as path from 'node:path';
 
 import { expect, test } from '@playwright/test';
 
 import { launchApp } from './launchApp.js';
+import { removeTempDirs, tempDir } from './tempDir.js';
 import { build } from 'esbuild';
 
 import type { MotivationState } from '../src/generated/protocol.js';
@@ -167,7 +167,7 @@ type CondensedInput = keyof typeof CONDENSED_DOMAIN;
  * one list — the schema's — reaches both this file's derivation and the markup it measures.
  */
 async function bundleBarRenderer(): Promise<(job: object) => unknown> {
-  const dir = mkdtempSync(path.join(tmpdir(), 'cdt-bar-render-'));
+  const dir = tempDir('cdt-bar-render-');
   const entry = path.join(dir, 'render.ts');
   const bundle = path.join(dir, 'render.cjs');
   writeFileSync(
@@ -322,6 +322,8 @@ html,body{margin:0;padding:0;overflow:hidden}
 </style>${markup}`;
 }
 
+test.afterAll(removeTempDirs);
+
 test('AC-P3-35-5 the top bar has a measured floor at the widest label, and nothing overlaps at it', async () => {
   const variants = sortVariants();
   expect(variants.length, 'a run that measured no sort variant proves nothing').toBeGreaterThan(0);
@@ -333,7 +335,7 @@ test('AC-P3-35-5 the top bar has a measured floor at the widest label, and nothi
   /** The fully shed level: every step of `SHED_ORDER` engaged. */
   const lastLevel = SHED_WIDTHS.length;
 
-  const dir = mkdtempSync(path.join(tmpdir(), 'cdt-topbar-'));
+  const dir = tempDir('cdt-topbar-');
   writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'h', main: 'main.cjs' }));
   // The constants are measured at a device scale factor of 1. Text lays out up to 3px narrower
   // on a scaled desktop: 125–200% measured floors of 523–526, never wider, so the widest

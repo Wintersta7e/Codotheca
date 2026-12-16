@@ -1,11 +1,11 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync } from 'node:fs';
 import * as path from 'node:path';
 
 import { expect, test } from '@playwright/test';
 
 import { launchApp } from './launchApp.js';
+import { removeTempDirs, tempDir } from './tempDir.js';
 import { build } from 'esbuild';
 
 import type {
@@ -102,7 +102,7 @@ const CASES = [
 const COLUMN_PX = 860;
 
 async function renderReveals(): Promise<readonly string[]> {
-  const dir = mkdtempSync(path.join(tmpdir(), 'cdt-reveal-render-'));
+  const dir = tempDir('cdt-reveal-render-');
   const entry = path.join(dir, 'render.ts');
   const bundle = path.join(dir, 'render.cjs');
   writeFileSync(
@@ -179,10 +179,12 @@ html,body{margin:0;padding:0}
 </style>${markup}`;
 }
 
+test.afterAll(removeTempDirs);
+
 test('AC-P4-43-11-grid the reveal lays out 3 + 3 at six, 4 + 3 at seven and 4 + 4 at eight', async () => {
   const markups = await renderReveals();
 
-  const dir = mkdtempSync(path.join(tmpdir(), 'cdt-reveal-grid-'));
+  const dir = tempDir('cdt-reveal-grid-');
   writeFileSync(path.join(dir, 'package.json'), JSON.stringify({ name: 'h', main: 'main.cjs' }));
   writeFileSync(
     path.join(dir, 'main.cjs'),

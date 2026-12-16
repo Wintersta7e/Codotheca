@@ -1,12 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import * as path from 'node:path';
 
 import { expect, test, type ElectronApplication, type Page, type TestInfo } from '@playwright/test';
 
 import { launchApp } from './launchApp.js';
 import { homeEnv } from './isolatedHome.js';
+import { removeTempDirs, tempDir } from './tempDir.js';
 
 // Playwright transpiles specs to CommonJS, so `__dirname` is correct here and `import.meta` is
 // not — the opposite of every vitest file in this repo.
@@ -78,6 +78,8 @@ function buildFixture(): string {
   }
   throw new Error('cargo built no codotheca-sidecar-fixture executable');
 }
+
+test.afterAll(removeTempDirs);
 
 test.beforeAll(() => {
   if (!existsSync(coreBinary)) return;
@@ -164,7 +166,7 @@ test('AC-P4-48-13 every startup report window paints', async ({}, testInfo) => {
 
   for (const kind of KINDS) {
     await test.step(kind, async () => {
-      const dataDir = mkdtempSync(path.join(tmpdir(), `codotheca-recovery-${kind}-`));
+      const dataDir = tempDir(`codotheca-recovery-${kind}-`);
       fixture('plant', '--kind', kind, '--data-dir', dataDir);
 
       const app = await launch(dataDir);
@@ -223,9 +225,9 @@ function quarantined(dataDir: string): Record<string, string> {
 test('AC-P4-48-12 AC-P4-50-8 the corrupt-index chain restores every registered section end to end', async ({}, testInfo) => {
   test.skip(!existsSync(coreBinary), NO_CORE);
   test.setTimeout(300_000);
-  const dataDir = mkdtempSync(path.join(tmpdir(), 'codotheca-recovery-populated-'));
-  const reposDir = mkdtempSync(path.join(tmpdir(), 'codotheca-recovery-repos-'));
-  const homeDir = mkdtempSync(path.join(tmpdir(), 'codotheca-recovery-home-'));
+  const dataDir = tempDir('codotheca-recovery-populated-');
+  const reposDir = tempDir('codotheca-recovery-repos-');
+  const homeDir = tempDir('codotheca-recovery-home-');
   fixture('plant', '--kind', 'populated', '--data-dir', dataDir, '--repos', reposDir);
   const planted = JSON.parse(readFileSync(path.join(dataDir, 'fixture.json'), 'utf8')) as Planted;
 

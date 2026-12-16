@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { tempDir } from './lib/temp-dir.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const checker = join(root, 'scripts', 'check-suite-coverage.mjs');
@@ -29,7 +29,7 @@ function run(reportPath, collectedPath) {
   }
 }
 
-const dir = mkdtempSync(join(tmpdir(), 'suite-coverage-'));
+const dir = tempDir('suite-coverage-');
 let seq = 0;
 
 function fixture(name, body) {

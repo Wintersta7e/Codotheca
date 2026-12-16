@@ -1,6 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import * as path from 'node:path';
 
 import { expect, test, type ElectronApplication } from '@playwright/test';
@@ -8,6 +7,7 @@ import { expect, test, type ElectronApplication } from '@playwright/test';
 import { FOCUS_HEARTBEAT_SECS } from '../src/shared/sessionFocus.js';
 import { launchApp } from './launchApp.js';
 import { FIXTURE_GIT_ENV, homeEnv } from './isolatedHome.js';
+import { removeTempDirs, tempDir } from './tempDir.js';
 
 // Playwright transpiles specs to CommonJS, so `__dirname` is correct here and `import.meta` is
 // not — the opposite of every vitest file in this repo.
@@ -35,7 +35,7 @@ const CLAIM_LINE = 'session.focus claim=';
 
 /** One repository under `src`, so the shelf has exactly one tile to open. */
 function seedHome(): string {
-  const home = mkdtempSync(path.join(tmpdir(), 'codotheca-home-'));
+  const home = tempDir('codotheca-home-');
   writeFileSync(
     path.join(home, '.gitconfig'),
     `[user]\n\tname = E2E\n\temail = ${EMAIL}\n`,
@@ -73,6 +73,8 @@ function claimLines(userData: string): string[] {
     .filter((line) => line.includes(CLAIM_LINE));
 }
 
+test.afterAll(removeTempDirs);
+
 test('a project page claims focus at the first trusted input, not when it opens', async () => {
   test.skip(
     !existsSync(coreBinary),
@@ -81,7 +83,7 @@ test('a project page claims focus at the first trusted input, not when it opens'
   test.setTimeout(240_000);
 
   const home = seedHome();
-  const userData = mkdtempSync(path.join(tmpdir(), 'codotheca-focus-data-'));
+  const userData = tempDir('codotheca-focus-data-');
   const app = await launch(home, userData);
   try {
     const window = await app.firstWindow();
