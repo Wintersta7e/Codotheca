@@ -63,6 +63,7 @@ describe('AC-P4-56-16 an open page under a new exclusion', () => {
         <ProjectPageView projectId={ID} onBack={vi.fn()} onOpenProject={vi.fn()} />
       </ProjectPageDepsContext.Provider>,
     );
+    const page = await screen.findByTestId('cp-page');
     const panel = await screen.findByTestId('cp-condition');
     await waitFor(() => {
       expect(panel.querySelector('[data-needle="signal"]')).not.toBeNull();
@@ -76,10 +77,11 @@ describe('AC-P4-56-16 an open page under a new exclusion', () => {
     await waitFor(() => {
       expect(gets()).toBe(2);
     });
-    // The page was not torn down: the panel element is the one it drew before the apply.
-    expect(screen.getByTestId('cp-condition')).toBe(panel);
+    // GA20: the NULL band draws no CONDITION panel at all.
     await waitFor(() => {
-      expect(panel.querySelector('[data-needle="signal"]')).toBeNull();
+      expect(screen.queryByTestId('cp-condition')).toBeNull();
     });
+    // The page was not torn down: its root is the one it drew before the apply.
+    expect(screen.getByTestId('cp-page')).toBe(page);
   });
 });

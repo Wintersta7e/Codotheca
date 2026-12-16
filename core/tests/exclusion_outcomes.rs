@@ -802,9 +802,14 @@ fn ac_p4_56_17_a_project_with_one_copy_excluded_keeps_its_page_but_the_copys_own
     .into();
     // The touch clock is the newest of what is still known: the excluded copy's tree time
     // goes, the session's end stands. It is never NULL (`ProjectRow.lastTouchedAt`).
-    let clock: BTreeSet<String> = [".row.lastTouchedAt", ".row.lastInteractionAt"]
-        .map(str::to_owned)
-        .into();
+    // The band ninety days ahead is cut from that same interaction clock, so it moves with it.
+    let clock: BTreeSet<String> = [
+        ".row.lastTouchedAt",
+        ".row.lastInteractionAt",
+        ".conditionProjection.signal",
+    ]
+    .map(str::to_owned)
+    .into();
     // What only the excluded copy supplied: its own refs, and every fact read at the primary
     // copy's refs — the allowed copy's have not been read yet.
     let not_computed: BTreeSet<String> = [
