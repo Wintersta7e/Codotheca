@@ -970,13 +970,18 @@ fn no_configured_driver_renders_no_filter_option_and_still_proves_the_read_ran()
     let hooks = temp.path().join("hooks-empty");
     std::fs::create_dir_all(&hooks).expect("hooks dir");
 
-    // A copy of the stand-in whose name selects the matched-nothing answer, so the mode is
-    // per-test rather than a process-global environment variable two parallel tests would race.
+    // The stand-in under a name that selects the matched-nothing answer, so the mode is per-test
+    // rather than a process-global environment variable two parallel tests would race. A link on
+    // Unix, never a copy: the copy's write handle leaks into a sibling test's fork, and exec'ing
+    // the copy then fails `ETXTBSY` (measured: 45 of 200 runs). Windows refuses the link; it copies.
     let quiet = temp.path().join(if cfg!(windows) {
         "nofilters-git.exe"
     } else {
         "nofilters-git"
     });
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(recording_git(), &quiet).expect("link the stand-in");
+    #[cfg(not(unix))]
     std::fs::copy(recording_git(), &quiet).expect("copy the stand-in");
 
     let dest = temp.path().join("quiet");
