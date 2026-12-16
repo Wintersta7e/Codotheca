@@ -51,7 +51,7 @@ export function ConditionTrack(props: ConditionTrackProps): ReactElement | null 
                 {CONDITION_COPY.now}
               </span>
             ) : null}
-            {ghost !== null && rung === ghost.signal ? (
+            {rung === ghost?.signal ? (
               <span
                 className="cp-track-mark"
                 data-mark="ghost"

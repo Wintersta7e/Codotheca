@@ -49,8 +49,8 @@ function asBridgeError(err: unknown): BridgeError {
   return {
     code: code as BridgeError['code'],
     message,
-    outcome: e !== null && e['outcome'] === 'unknown' ? 'unknown' : null,
-    retryable: e !== null && e['retryable'] === true,
+    outcome: e?.['outcome'] === 'unknown' ? 'unknown' : null,
+    retryable: e?.['retryable'] === true,
   };
 }
 

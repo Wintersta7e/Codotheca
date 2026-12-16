@@ -45,7 +45,7 @@ export function shouldPlay(
   if (event.topic !== 'projects' || event.event !== 'health_delta') return false;
   if (visibility !== 'visible') return false;
   const delta = payloadOf(event);
-  return delta !== null && delta.id === projectId && delta.detectedIn === 'foreground';
+  return delta?.id === projectId && delta.detectedIn === 'foreground';
 }
 
 /**

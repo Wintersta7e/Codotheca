@@ -92,8 +92,8 @@ export function useInstall(deps: AppDeps, projectId: ProjectId): InstallView | n
       runId: mine.runId,
       observed: stages.filter((stage) => stage.runId === mine.runId),
       destinationDisplay: mine.destinationDisplay,
-      failed: failed !== null && failed.runId === mine.runId ? failed : null,
-      finished: finished !== null && finished.runId === mine.runId ? finished : null,
+      failed: failed?.runId === mine.runId ? failed : null,
+      finished: finished?.runId === mine.runId ? finished : null,
     };
   }, [started, stages, failed, finished, projectId]);
 }

@@ -96,7 +96,7 @@ export const OpensIn = forwardRef<HTMLButtonElement, OpensInProps>(function Open
         <div className="cp-opensin-menu" role="menu">
           {editors.map((target) => {
             const note = verifyNote(target.verifyState);
-            const isResolved = resolved !== null && resolved.target.id === target.id;
+            const isResolved = resolved?.target.id === target.id;
             const parts = [isResolved ? tierLabel(resolved.tier) : null, note].filter(
               (part): part is string => part !== null,
             );

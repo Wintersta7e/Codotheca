@@ -205,7 +205,7 @@ export function GridSection(props: GridSectionProps): ReactElement {
               now={now}
               firstRunCompletedAt={firstRunCompletedAt}
               session={sessions.get(id) ?? null}
-              haloOpacity={halo !== null && halo.projectId === id ? halo.opacity : 1}
+              haloOpacity={halo?.projectId === id ? halo.opacity : 1}
               onActivate={() => {
                 onActivate(id);
               }}
