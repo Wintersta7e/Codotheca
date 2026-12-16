@@ -22,22 +22,19 @@ import { nothingOpen } from './checkForms';
 import { SHOWN_ONLY_NOTE } from './DebtList';
 import { LAYER_LABELS } from './labels';
 
-// ‹COPY› interim — the user's words replace this before v1.0.0
-export const DAMAGE_TITLE = '‹COPY: draft WHERE THE DAMAGE IS›';
+export const DAMAGE_TITLE = 'WHERE THE DAMAGE IS';
 
-// ‹COPY› interim — the user's words replace this before v1.0.0. §30.4's word ban binds them.
-export const NO_DAMAGE = '‹COPY: draft NO DAMAGE; the §30.4 word ban binds›';
+// §30.4's word ban binds it.
+export const NO_DAMAGE = 'NO DAMAGE';
 
 /** One legend entry's layer word and its count; `LAYER_LABELS` owns the word. */
 export function damageLegend(layer: DecayLayer, n: number): string {
-  // ‹COPY› interim — the user's words replace this before v1.0.0
-  return `‹COPY: layer word and count; draft ${LAYER_LABELS[layer]} ×${String(n)}›`;
+  return `${LAYER_LABELS[layer]} ×${String(n)}`;
 }
 
 /** The clause naming how many of a layer's open items are shown and not counted. */
 export function shownOnlyClause(k: number): string {
-  // ‹COPY› interim — the user's words replace this before v1.0.0
-  return `‹COPY: draft · ${String(k)} ${SHOWN_ONLY_NOTE}›`;
+  return ` · ${String(k)} ${SHOWN_ONLY_NOTE}`;
 }
 
 export interface DamageBarProps {

@@ -21,17 +21,10 @@ export interface ConditionCopy {
 }
 
 export const CONDITION_COPY: ConditionCopy = Object.freeze({
-  // ‹COPY› interim — the user's words replace this before v1.0.0
-  signal: '‹COPY: ring label; draft SIGNAL›',
-  // ‹COPY› interim — the user's words replace this before v1.0.0
-  material: '‹COPY: ring label; draft MATERIAL›',
-  // ‹COPY› interim — the user's words replace this before v1.0.0
-  trackTitle: '‹COPY: names the strip; draft CONDITION TRACK›',
-  // ‹COPY› interim — the user's words replace this before v1.0.0
-  now: '‹COPY: draft NOW›',
-  // ‹COPY› interim — the user's words replace this before v1.0.0
-  horizon: (horizonDays: number) => `‹COPY: horizon from the wire; draft +${String(horizonDays)}d›`,
-  // ‹COPY› interim — the user's words replace this before v1.0.0
-  ghostName: (horizonDays: number, signal: string) =>
-    `‹COPY: rung and horizon only; draft +${String(horizonDays)} days: ${signal}›`,
+  signal: 'SIGNAL',
+  material: 'MATERIAL',
+  trackTitle: 'CONDITION TRACK',
+  now: 'NOW',
+  horizon: (horizonDays: number) => `+${String(horizonDays)}d`,
+  ghostName: (horizonDays: number, signal: string) => `+${String(horizonDays)} days: ${signal}`,
 });
