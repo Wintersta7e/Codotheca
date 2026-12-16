@@ -467,6 +467,26 @@ describe('the removal the page offers', () => {
     for (const button of screen.getAllByRole('button')) fireEvent.click(button);
     expect(uninstall).not.toHaveBeenCalled();
   });
+
+  it('keeps a press made before the commit that drew the affordance has finished', async () => {
+    // The press lands in the microtask after the commit that rendered the affordance, before
+    // that commit's passive effects ran — where a loaded runner's `findBy` resumed the test.
+    let pressed = false;
+    const observer = new MutationObserver(() => {
+      const open = document.querySelector<HTMLElement>('[data-testid="cp-uninstall-open"]');
+      if (open === null || pressed) return;
+      pressed = true;
+      open.click();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    try {
+      mountWith(blocked(), vi.fn());
+      await screen.findByText(blockerSentence('unpushed_commits'));
+    } finally {
+      observer.disconnect();
+    }
+    expect(pressed).toBe(true);
+  });
 });
 
 /**

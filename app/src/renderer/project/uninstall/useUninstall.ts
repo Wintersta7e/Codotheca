@@ -17,7 +17,7 @@
  * a verdict that was no longer `safe`, so the honest answer is the fresh verdict: the offer goes
  * back to checking and asks again.
  */
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 import type { LocationId, UninstallVerdict } from '../../../generated/protocol';
 import { useProjectPageDeps } from '../deps';
@@ -49,7 +49,10 @@ export function useUninstallOffer(
   const generation = useRef(0);
   const inFlight = useRef(false);
 
-  useEffect(() => {
+  // In the commit, not after it: the commit that hands this hook a new location also paints that
+  // location's affordance, and a press landing before a passive effect ran would be re-numbered
+  // by it — its verdict dropped as stale, the offer silently closed again.
+  useLayoutEffect(() => {
     generation.current += 1;
     inFlight.current = false;
     setVerdict(undefined);
